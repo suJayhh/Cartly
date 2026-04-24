@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 interface StorePrice {
   storeId: string;
@@ -15,8 +15,7 @@ interface PriceComparisonModalProps {
   onClose: () => void;
   productId: string;
   productName: string;
-  storePrices?: StorePrice[];
-  currentStore: string | null;
+  currentStoreName: string | null;
   currentPrice: number;
 }
 
@@ -25,82 +24,66 @@ export function PriceComparisonModal({
   onClose,
   productId,
   productName,
-  storePrices = [],
-  currentStore,
+  currentStoreName,
   currentPrice,
 }: PriceComparisonModalProps) {
-  const [prices, setPrices] = useState<StorePrice[]>(storePrices);
+  const [prices, setPrices] = useState<StorePrice[]>([]);
   const [loading, setLoading] = useState(false);
 
-  // Fetch prices from API
-  const fetchPrices = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch(`/api/pricing?productId=${productId}`);
-      if (response.ok) {
-        const data = await response.json();
-        if (data.pricing && data.pricing.length > 0) {
-          const mappedPrices: StorePrice[] = data.pricing.map((p: { storeId: string; storeName: string; price: number; chainBrand?: string; flyerProofUrl?: string | null }) => ({
-            storeId: p.storeId,
-            storeName: p.storeName || 'Unknown Store',
-            price: p.price,
-            color: chainBrandToColor(p.chainBrand),
-            flyerProofUrl: p.flyerProofUrl || null,
-          })).sort((a: StorePrice, b: StorePrice) => a.price - b.price);
-          setPrices(mappedPrices);
-        } else {
-          setPrices(getFallbackPrices());
-        }
-      } else {
-        setPrices(getFallbackPrices());
-      }
-    } catch {
-      setPrices(getFallbackPrices());
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const chainBrandToColor = (chainBrand?: string): string => {
-    if (!chainBrand) return '#6B7280';
-    const brand = chainBrand.toLowerCase();
-    if (brand.includes('walmart')) return '#0071CE';
-    if (brand.includes('frills') || brand.includes('no frills')) return '#00A651';
-    if (brand.includes('loblaws')) return '#E31837';
-    if (brand.includes('metro')) return '#F37021';
+  const chainBrandToColor = (name?: string): string => {
+    if (!name) return '#6B7280';
+    const n = name.toLowerCase();
+    if (n.includes('walmart')) return '#0071CE';
+    if (n.includes('frills')) return '#00A651';
+    if (n.includes('loblaws')) return '#E31837';
+    if (n.includes('metro')) return '#F37021';
+    if (n.includes('sobeys')) return '#005430';
     return '#6B7280';
   };
 
-  const getFallbackPrices = (): StorePrice[] => [
-    { storeId: 'store-1', storeName: 'Walmart', price: currentPrice * 0.92, color: '#0071CE', flyerProofUrl: null },
-    { storeId: 'store-2', storeName: 'No Frills', price: currentPrice * 0.88, color: '#00A651', flyerProofUrl: null },
-    { storeId: 'store-3', storeName: 'Loblaws', price: currentPrice * 0.95, color: '#E31837', flyerProofUrl: null },
-    { storeId: 'store-4', storeName: 'Metro', price: currentPrice * 0.94, color: '#F37021', flyerProofUrl: null },
-  ].sort((a, b) => a.price - b.price);
-
-  // Fetch when modal opens
-  if (isOpen && prices.length === 0) {
-    fetchPrices();
-  }
+  useEffect(() => {
+    if (isOpen && productId) {
+      const fetchPrices = async () => {
+        setLoading(true);
+        try {
+          const response = await fetch(`/api/pricing?productId=${productId}`);
+          if (response.ok) {
+            const data = await response.json();
+            if (data.pricing && data.pricing.length > 0) {
+              const mappedPrices: StorePrice[] = data.pricing.map((p: { storeId: string; storeName?: string; price: number; flyerProofUrl?: string | null }) => ({
+                storeId: p.storeId,
+                storeName: p.storeName || 'Unknown Store',
+                price: p.price,
+                color: chainBrandToColor(p.storeName),
+                flyerProofUrl: p.flyerProofUrl || null,
+              }));
+              setPrices(mappedPrices);
+            }
+          }
+        } catch (error) {
+          console.error('Error fetching prices:', error);
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchPrices();
+    }
+  }, [isOpen, productId]);
 
   if (!isOpen) return null;
 
-  const cheapestPrice = prices[0]?.price || currentPrice;
-  const cheapestStore = prices[0]?.storeName || 'Best Store';
-  const storeName = currentStore || 'Current Store';
+  const cheapestPrice = prices.length > 0 ? prices[0].price : currentPrice;
+  const cheapestStore = prices.length > 0 ? prices[0].storeName : 'Best Store';
 
   return (
     <>
-      {/* Backdrop */}
-      <div 
-        className={`fixed inset-0 z-50 bg-black/50 backdrop-blur-sm ${isOpen ? 'block' : 'hidden'}`}
+      <div
+        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
         onClick={onClose}
       />
-      
-      {/* Modal */}
-      <div className={`fixed inset-x-4 top-1/2 z-50 -translate-y-1/2 mx-auto max-w-md rounded-2xl bg-white shadow-2xl overflow-hidden transition-all duration-200 ${isOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'}`}>
-        {/* Header */}
-        <div className={`bg-gradient-to-r from-green-600 to-emerald-600 px-5 py-4`}>
+
+      <div className="fixed inset-x-4 top-1/2 z-50 -translate-y-1/2 mx-auto max-w-md rounded-2xl bg-white shadow-2xl overflow-hidden">
+        <div className="bg-gradient-to-r from-green-600 to-emerald-600 px-5 py-4">
           <div className='flex items-center justify-between'>
             <div>
               <h2 className='text-lg font-bold text-white'>Price Comparison</h2>
@@ -115,7 +98,6 @@ export function PriceComparisonModal({
           </div>
         </div>
 
-        {/* Content */}
         <div className='p-5 max-h-[60vh] overflow-y-auto'>
           {loading ? (
             <div className='flex items-center justify-center py-8'>
@@ -123,23 +105,21 @@ export function PriceComparisonModal({
             </div>
           ) : (
             <>
-              {/* Store Prices List */}
               <div className='space-y-3'>
                 {prices.map((store, index) => {
                   const isCheapest = index === 0;
-                  const isCurrentStore = store.storeName === storeName;
+                  const isCurrentStore = store.storeName === currentStoreName;
                   const priceDiff = currentPrice - store.price;
 
                   return (
                     <div
                       key={store.storeId}
                       className={`relative rounded-xl p-4 border-2 transition-all ${
-                        isCheapest 
-                          ? 'bg-green-50 border-green-400 shadow-md' 
-                          : 'bg-gray-50 border-gray-200 hover:border-gray-300'
+                        isCheapest
+                          ? 'bg-green-50 border-green-400 shadow-md'
+                          : 'bg-gray-50 border-gray-200'
                       }`}
                     >
-                      {/* Star Badge for Cheapest */}
                       {isCheapest && (
                         <div className='absolute -top-2 left-3 bg-gradient-to-r from-yellow-400 to-amber-400 text-yellow-900 text-xs font-bold px-3 py-0.5 rounded-full shadow-sm flex items-center gap-1'>
                           <span>⭐</span> Best Price
@@ -147,13 +127,12 @@ export function PriceComparisonModal({
                       )}
 
                       <div className='flex items-center justify-between'>
-                        {/* Store Info */}
                         <div className='flex items-center gap-3'>
-                          <div 
+                          <div
                             className='h-10 w-10 rounded-full flex items-center justify-center'
                             style={{ backgroundColor: `${store.color}20` }}
                           >
-                            <div 
+                            <div
                               className='h-4 w-4 rounded-full'
                               style={{ backgroundColor: store.color }}
                             />
@@ -182,7 +161,6 @@ export function PriceComparisonModal({
                           </div>
                         </div>
 
-                        {/* Price */}
                         <div className='text-right'>
                           <p className={`text-xl font-bold ${
                             isCheapest ? 'text-green-600' : 'text-gray-900'
@@ -201,7 +179,6 @@ export function PriceComparisonModal({
                 })}
               </div>
 
-              {/* Summary */}
               <div className='mt-5 p-4 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl'>
                 <div className='flex items-center justify-between'>
                   <div>

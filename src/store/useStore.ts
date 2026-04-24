@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Product, Store, ScanItem } from '@/lib/types';
+import type { Product } from '@/lib/types';
 
 export type StoreSelection = {
   id: string;
@@ -23,10 +23,13 @@ interface RecentScan {
   createdAt: Date;
 }
 
-interface ShoppingListItem extends Product {
+export interface ShoppingListItem extends Product {
+  name: string;
   price: number;
-  salePrice?: number;
   isOnSale: boolean;
+  salePrice: number | null;
+  imageUrl?: string;
+  category?: string;
   storePrices?: {
     storeId: string;
     storeName: string;
@@ -39,18 +42,18 @@ interface AppState {
   // Store selection
   selectedStore: StoreSelection;
   setSelectedStore: (store: StoreSelection) => void;
-  
-  // User's shopping list (full product objects for UI)
+
+  // User's shopping list
   shoppingList: ShoppingListItem[];
   addToList: (product: ShoppingListItem) => void;
   removeFromList: (productId: string) => void;
   clearList: () => void;
   isInList: (productId: string) => boolean;
-  
+
   // Recent scans (history)
   recentScans: RecentScan[];
   addScan: (scan: Omit<RecentScan, 'id' | 'createdAt'>) => void;
-  
+
   // Postal code
   postalCode: string;
   setPostalCode: (code: string) => void;
@@ -60,9 +63,9 @@ export const useStore = create<AppState>()(
   persist(
     (set, get) => ({
       // Store selection
-      selectedStore: AVAILABLE_STORES[0], // Default to Walmart
+      selectedStore: AVAILABLE_STORES[0],
       setSelectedStore: (store) => set({ selectedStore: store }),
-      
+
       // Shopping list
       shoppingList: [],
       addToList: (product) =>
@@ -77,7 +80,7 @@ export const useStore = create<AppState>()(
         })),
       clearList: () => set({ shoppingList: [] }),
       isInList: (productId) => get().shoppingList.some((p) => p.id === productId),
-      
+
       // Recent scans
       recentScans: [],
       addScan: (scan) =>
@@ -89,9 +92,9 @@ export const useStore = create<AppState>()(
               createdAt: new Date(),
             },
             ...state.recentScans,
-          ].slice(0, 10), // Keep only last 10 scans
+          ].slice(0, 10),
         })),
-      
+
       // Postal code
       postalCode: '',
       setPostalCode: (code) => set({ postalCode: code }),
@@ -103,4 +106,3 @@ export const useStore = create<AppState>()(
 );
 
 export { AVAILABLE_STORES };
-export type { ShoppingListItem, RecentScan };

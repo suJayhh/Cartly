@@ -2,17 +2,7 @@
 
 import { useStore } from '@/store/useStore';
 import { useMemo, useEffect, useState, useCallback } from 'react';
-
-interface StorePriceData {
-  storeId: string;
-  storeName: string;
-  price: number;
-  originalPrice: number;
-  isOnSale: boolean;
-  salePrice: number | null;
-  chainBrand: string;
-  flyerProofUrl: string | null;
-}
+import { StorePriceResult } from '@/lib/types';
 
 interface SavingsItem {
   name: string;
@@ -30,27 +20,12 @@ interface SavingsData {
   itemSavings: SavingsItem[];
 }
 
-interface PricingResponseItem {
-  storeId: string;
-  storeName: string;
-  price: number;
-  originalPrice: number;
-  isOnSale: boolean;
-  salePrice: number | null;
-  chainBrand: string;
-  flyerProofUrl: string | null;
-}
-
-interface PricingResponse {
-  pricing: PricingResponseItem[];
-}
-
 export function SavingsCalculator() {
   const { shoppingList, selectedStore } = useStore();
-  const [pricingData, setPricingData] = useState<Record<string, StorePriceData[]>>({});
+  const [pricingData, setPricingData] = useState<Record<string, StorePriceResult[]>>({});
   const [loading, setLoading] = useState(true);
 
-  // Fetch pricing for all products
+  // Fetch pricing for all products in shopping list
   const fetchAllPricing = useCallback(async () => {
     if (!shoppingList.length) {
       setLoading(false);
@@ -58,24 +33,15 @@ export function SavingsCalculator() {
     }
 
     setLoading(true);
-    const results: Record<string, StorePriceData[]> = {};
+    const results: Record<string, StorePriceResult[]> = {};
 
     try {
       await Promise.all(
         shoppingList.map(async (product) => {
           const response = await fetch(`/api/pricing?productId=${product.id}`);
           if (response.ok) {
-            const data: PricingResponse = await response.json();
-            results[product.id] = data.pricing.map((p: PricingResponseItem) => ({
-              storeId: p.storeId,
-              storeName: p.storeName,
-              price: p.price,
-              originalPrice: p.originalPrice,
-              isOnSale: p.isOnSale,
-              salePrice: p.salePrice,
-              chainBrand: p.chainBrand || 'Unknown',
-              flyerProofUrl: p.flyerProofUrl || null,
-            }));
+            const data = await response.json();
+            results[product.id] = data.pricing;
           }
         })
       );
@@ -100,7 +66,7 @@ export function SavingsCalculator() {
     let totalCheapest = 0;
 
     for (const item of shoppingList) {
-      const currentPrice = item.isOnSale && item.salePrice ? item.salePrice : item.price;
+      const currentPrice = item.price;
       const storePrices = pricingData[item.id] || [];
 
       let cheapestPrice = currentPrice;
@@ -121,7 +87,7 @@ export function SavingsCalculator() {
 
       if (currentPrice > cheapestPrice) {
         itemSavings.push({
-          name: item.name,
+          name: item.normalizedName || 'Unknown Product',
           currentPrice,
           cheapestPrice,
           storeName: cheapestStoreName,

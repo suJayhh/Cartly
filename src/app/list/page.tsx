@@ -184,96 +184,72 @@ export default function ListPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50 pb-20">
+    <div className="flex min-h-screen flex-col bg-[#f3faff] pb-20 font-['Inter'] text-[#071e27]">
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-white shadow-sm">
-        <div className="mx-auto flex h-16 max-w-lg items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-600">
-              <svg className="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
+            {/* Header */}
+      <header className="sticky top-0 z-50 bg-[#f3faff] dark:bg-slate-900 flex justify-between items-center px-4 py-4">
+        <div className="flex items-center gap-3">
+            <div className="relative group">
+                <button
+                    className="flex items-center gap-2 bg-[#dbf1fe] rounded-full pl-2 pr-3 py-1.5 hover:bg-[#cfe6f2] transition-colors active:scale-95 border border-[#c0c9bb]/30">
+                    <div
+                        className="w-7 h-7 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-sm">
+                        <img alt="Loblaws" className="w-5 h-5 object-contain"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqJie2Bn_XjukuB5e6wrr2SbphY1hS_zEJOCAXOIv2a3tN356PUrHF3ISHsGsebWmLDhuIQPVhK-8n4HrqAWPAvBztQva4hxdUUDQx6kEuRLAMArcuV-XrkuICS8zijqhm0tMM4J9EJngW_Ay5dXMd3wB1LDxnpvgMkTJ4Esc_hGgstadXAPBGTsjoHY4_0qCLQmX9elxy2hv4CNIhv-BMQ4B_4ghWA1_Q4gz66-51GxslgrNaBMPT7-wbkJPeXwtCuOH_TqqHc9iq" />
+                    </div>
+                    <span className="font-['Plus_Jakarta_Sans'] font-bold text-sm text-green-900">Loblaws</span>
+                    <span className="material-symbols-outlined text-sm leading-none">keyboard_arrow_down</span>
+                </button>
             </div>
-            <span className="text-xl font-bold text-gray-900">Cartly</span>
-          </Link>
-
-          {/* Store Comparison Toggle */}
-          {shoppingList.length > 0 && (
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setShowStoreComparison(!showStoreComparison)}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors min-h-[44px] ${
-                  showStoreComparison 
-                    ? 'bg-green-100 text-green-700' 
-                    : 'text-gray-600 hover:bg-gray-100'
-                }`}
-              >
-                <span className="flex items-center gap-1">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                  </svg>
-                  Compare
-                </span>
-              </button>
-              <button
-                onClick={() => setShowClearConfirm(true)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 min-h-[44px] transition-colors"
-              >
-                Clear
-              </button>
+            <div
+                className="flex items-center gap-1 bg-[#e6f6ff] px-2 py-1 rounded-full border border-[#c0c9bb]/20 ml-2">
+                <span className="material-symbols-outlined text-[14px] text-[#005faf]">location_on</span>
+                <span className="text-[10px] font-bold text-[#41493e] uppercase tracking-wider">Richmond Hill, ON</span>
             </div>
-          )}
+            <h1
+                className="hidden sm:block font-['Plus_Jakarta_Sans'] font-bold tracking-tight text-xl text-green-900 dark:text-green-500">
+                Aisle Insight</h1>
+        </div>
+        <div className="flex items-center gap-2">
+            {shoppingList.length > 0 && (
+              <button
+                  onClick={() => setShowClearConfirm(true)}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+              >
+                  Clear
+              </button>
+            )}
+            <button
+                className="hover:opacity-80 transition-opacity active:scale-95 duration-150 text-green-900 dark:text-green-400">
+                <span className="material-symbols-outlined">account_circle</span>
+            </button>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1">
-        <div className="mx-auto max-w-lg px-4 py-4">
-          {/* Summary Card */}
-          <div className="rounded-2xl bg-white p-4 shadow-sm border border-gray-100">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-500">Current store total</p>
-                <p className="text-2xl font-bold text-gray-900">
-                  {currentStoreTotal.toFixed(2)}
-                </p>
-                <p className="text-xs text-gray-400">at {selectedStore?.name || 'your store'}</p>
+            {/* Main Content */}
+      <main className="max-w-2xl mx-auto px-4 pt-4 pb-32">
+          {/* Summary Dashboard */}
+          <section className="mb-8 flex flex-col gap-4">
+              <div
+                  className="bg-white rounded-full p-6 shadow-[0_4px_24px_rgba(7,30,39,0.04)] relative overflow-hidden">
+                  <div className="absolute top-0 left-0 w-1 bg-[#005faf] h-full"></div>
+                  <div className="flex flex-col gap-1">
+                      <span className="font-['Inter'] text-xs text-slate-500 uppercase tracking-widest">Potential
+                          Savings</span>
+                      <div className="flex items-baseline gap-2">
+                          <span className="font-['Plus_Jakarta_Sans'] font-extrabold text-4xl text-[#00450d]">${potentialSavings.toFixed(2)}</span>
+                          <span className="font-['Inter'] text-[#005faf] text-sm font-semibold">{totalItems} Items</span>
+                      </div>
+                  </div>
+                  {/* Subtle Texture Placeholder */}
+                  <div className="absolute -right-4 -bottom-4 opacity-5 pointer-events-none">
+                      <span className="material-symbols-outlined text-9xl">savings</span>
+                  </div>
               </div>
-              
-              <div className="text-right">
-                <p className="text-sm text-gray-500">Potential savings</p>
-                <p className="text-2xl font-bold text-green-600">
-                  {potentialSavings.toFixed(2)}
-                </p>
-                <p className="text-xs text-green-500">by comparing stores</p>
-              </div>
-            </div>
-
-            {/* Progress Bar */}
-            <div className="mt-4">
-              <div className="flex justify-between text-xs text-gray-500 mb-1">
-                <span>{totalItems} items</span>
-                <span>Best price guaranteed</span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-green-400 to-green-600 transition-all"
-                  style={{ width: `${Math.min((potentialSavings / currentStoreTotal) * 100, 100)}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Savings Calculator */}
-          {shoppingList.length > 0 && (
-            <SavingsCalculator />
-          )}
-
-          {/* Store Comparison Header */}
-          <div className="mt-6">
-            <h2 className="text-lg font-bold text-gray-900">Price Comparison</h2>
-            <p className="text-sm text-gray-500">Find the best prices across all stores</p>
-          </div>
+              <p className="text-[#41493e] text-sm px-2">Showing comparison results for <span
+                      className="font-bold">{selectedStore?.name || 'Loblaws Richmond Hill'}</span>.</p>
+          </section>
 
           {/* Empty State */}
           {shoppingList.length === 0 && (
@@ -289,9 +265,7 @@ export default function ListPage() {
                   href="/scan"
                   className="flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3 font-semibold text-white min-h-[48px] hover:bg-green-700 transition-colors"
                 >
-                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2" />
-                  </svg>
+                  <span className="material-symbols-outlined">barcode_scanner</span>
                   Scan Cart
                 </Link>
                 <Link
@@ -304,9 +278,8 @@ export default function ListPage() {
             </div>
           )}
 
-          {shoppingList.length > 0 && showStoreComparison && (
-            /* Product List with Real Price Comparison */
-            <div className="mt-4 space-y-3">
+          {shoppingList.length > 0 && (
+            <div className="space-y-4">
               {shoppingList.map((product) => {
                 const storePrices = getStorePrices(product);
                 const loading = loadingPrices.has(product.id);
@@ -324,273 +297,74 @@ export default function ListPage() {
                   )
                 );
                 
-                // Determine best deal savings
                 const savings = bestDeal && bestDeal.price < currentPrice 
                   ? currentPrice - bestDeal.price 
                   : 0;
+                  
+                const isMatch = savings > 0 && bestDeal;
 
                 return (
-                  <div
-                    key={product.id}
-                    className="rounded-xl bg-white p-4 shadow-sm border border-gray-100"
-                  >
-                    {/* Product Header */}
-                    <div className="flex items-start gap-3">
-                      <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100">
-                        <svg className="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                        </svg>
-                      </div>
-                      
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          {product.isOnSale && (
-                            <span className="inline-block rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-600">
-                              🔥 SALE
-                            </span>
-                          )}
-                          {/* Verified Price Match Badge */}
-                          {storePrices.length > 0 && (
-                            <span className="inline-flex items-center gap-1 rounded bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
-                              <CheckCircle className="h-3 w-3" />
-                              Verified Match
-                              {product.matchConfidence && (
-                                <span className="font-bold ml-0.5">
-                                  {Math.round(product.matchConfidence)}%
-                                </span>
-                              )}
-                            </span>
-                          )}
-                          {/* Loading State */}
-                          {loading && (
-                            <span className="inline-flex items-center gap-1 rounded bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-600">
-                              <Loader2 className="h-3 w-3 animate-spin" />
-                              Loading...
-                            </span>
-                          )}
-                          {/* Error State */}
-                          {error && (
-                            <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
-                              <AlertCircle className="h-3 w-3" />
-                              Price unavailable
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="font-semibold text-gray-900 truncate">{product.name}</h3>
-                        {product.brand && (
-                          <p className="text-sm text-gray-500">{product.brand}</p>
-                        )}
-                      </div>
-
-                      {/* Remove Button */}
-                      <button
-                        onClick={() => useStore.getState().removeFromList(product.id)}
-                        className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
-                      >
-                        <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                      </button>
-                    </div>
-
-                    {/* Price Comparison Grid */}
-                    <div className="mt-4 grid grid-cols-3 gap-2">
-                      {/* Current Store */}
-                      <div className={`rounded-lg p-2 text-center ${
-                        currentStorePrice 
-                          ? 'bg-blue-50 border border-blue-200' 
-                          : 'bg-gray-50 border border-gray-200'
-                      }`}>
-                        <div className="flex items-center justify-center gap-1">
-                          {currentStorePrice && (
-                            <div
-                              className="h-3 w-3 rounded-full"
-                              style={{ backgroundColor: getStoreColor(currentStorePrice.chainBrand) }}
-                            />
-                          )}
-                          <p className="text-xs text-gray-500 truncate ml-1">
-                            {selectedStore?.name || 'Current'}
-                          </p>
-                        </div>
-                        <p className="font-bold text-gray-900">
-                          {currentStorePrice ? currentStorePrice.price.toFixed(2) : currentPrice.toFixed(2)}
-                        </p>
-                      </div>
-
-                      {/* Other Stores */}
-                      {storePrices.slice(0, 2).map((store) => {
-                        const isBetter = store.price < (currentStorePrice?.price || currentPrice);
-                        return (
-                          <div
-                            key={store.storeId}
-                            className={`rounded-lg p-2 text-center ${
-                              isBetter
-                                ? 'bg-green-50 border border-green-200'
-                                : 'bg-gray-50 border border-gray-200'
-                            }`}
-                          >
-                            <div className="flex items-center justify-center gap-1">
-                              <div
-                                className="h-3 w-3 rounded-full"
-                                style={{ backgroundColor: getStoreColor(store.chainBrand) }}
-                              />
-                              <p className="text-xs text-gray-500 truncate ml-1">{store.storeName}</p>
+                  <article
+                      key={product.id}
+                      className={`bg-white rounded-full p-4 flex gap-4 items-center group transition-all duration-300 ${!isMatch ? 'opacity-80 bg-[#e6f6ff]/50' : ''}`}>
+                      <div className="relative w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-[#e6f6ff] flex items-center justify-center">
+                          {/* Image Placeholder */}
+                          <span className="material-symbols-outlined text-4xl text-slate-300">image</span>
+                          {isMatch && (
+                            <div className="absolute top-1 left-1">
+                                <span
+                                    className="bg-[#a3f69c] text-[#002204] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-tight">Match</span>
                             </div>
-                            <p className={`font-bold ${
-                              isBetter ? 'text-green-600' : 'text-gray-900'
-                            }`}>
-                              {store.price.toFixed(2)}
-                            </p>
-                            {isBetter && (
-                              <span className="text-xs text-green-600 font-medium">
-                                Save {((currentStorePrice?.price || currentPrice) - store.price).toFixed(2)}
-                              </span>
-                            )}
-                          </div>
-                        );
-                      })}
-                      {/* Fallback placeholders if no real data */}
-                      {storePrices.length < 2 && !loading && !error && (
-                        <>
-                          <div className="rounded-lg p-2 text-center bg-gray-50 border border-gray-200">
-                            <p className="text-xs text-gray-400">+1 store</p>
-                            <p className="font-bold text-gray-400">--</p>
-                          </div>
-                          <div className="rounded-lg p-2 text-center bg-gray-50 border border-gray-200">
-                            <p className="text-xs text-gray-400">+1 store</p>
-                            <p className="font-bold text-gray-400">--</p>
-                          </div>
-                        </>
-                      )}
-                    </div>
-
-                    {/* Best Deal Recommendation */}
-                    {savings > 0 && bestDeal && (
-                      <div className="mt-3 rounded-lg bg-green-50 p-3 border border-green-200">
-                        <p className="text-sm text-green-800">
-                          <span className="font-semibold">💡 Best deal:</span>{' '}
-                          <span
-                            className="font-bold"
-                            style={{ color: getStoreColor(bestDeal.chainBrand) }}
-                          >
-                            {bestDeal.storeName}
-                          </span>{' '}
-                          with{' '}
-                          <span className="font-bold text-green-600">
-                            ${savings.toFixed(2)} savings
-                          </span>
-                          {bestDeal.isOnSale && (
-                            <span className="ml-2 text-xs bg-red-100 text-red-600 px-1.5 py-0.5 rounded">
-                              SALE
-                            </span>
                           )}
-                        </p>
-                        {bestDeal.flyerProofUrl && (
-                          <a
-                            href={bestDeal.flyerProofUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-1 text-xs text-green-600 hover:text-green-700 font-medium flex items-center gap-1"
-                          >
-                            📄 View flyer proof →
-                          </a>
-                        )}
-                        <button
+                      </div>
+                      <div className="flex-grow flex flex-col gap-1 min-w-0">
+                          <h3 className="font-['Inter'] font-semibold text-[#071e27] text-base truncate">{product.name}</h3>
+                          <div className="flex items-center gap-3">
+                              <div className="flex flex-col">
+                                  <span className="font-['Inter'] text-[10px] text-slate-400">Current</span>
+                                  <span className="font-['Inter'] text-sm font-medium">${currentPrice.toFixed(2)}</span>
+                              </div>
+                              <div className="h-6 w-px bg-[#c0c9bb] opacity-20"></div>
+                              <div className="flex flex-col">
+                                  {isMatch ? (
+                                    <>
+                                      <span className="font-['Inter'] text-[10px] text-[#005faf] font-bold truncate max-w-[120px]">{bestDeal.storeName}</span>
+                                      <span className="font-['Inter'] text-sm font-bold text-[#00450d]">${bestDeal.price.toFixed(2)}</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <span className="font-['Inter'] text-[10px] text-slate-400 italic">No matches</span>
+                                      <span className="font-['Inter'] text-sm font-medium text-slate-400">—</span>
+                                    </>
+                                  )}
+                              </div>
+                          </div>
+                      </div>
+                      <button
                           onClick={() => setSelectedProduct({
                             id: product.id,
                             name: product.name,
                             price: product.price,
-                            salePrice: product.salePrice,
+                            salePrice: product.salePrice ?? undefined,
                             isOnSale: product.isOnSale,
                             brand: product.brand ?? undefined,
                             category: product.category ?? undefined,
                             matchConfidence: product.matchConfidence,
                           })}
-                          className="mt-2 text-sm text-green-600 hover:text-green-700 font-medium"
-                        >
-                          View all prices →
-                        </button>
-                      </div>
-                    )}
-
-                    {/* No savings available */}
-                    {savings === 0 && storePrices.length > 0 && !loading && (
-                      <div className="mt-3 rounded-lg bg-gray-50 p-3 border border-gray-200">
-                        <p className="text-sm text-gray-600">
-                          <span className="font-medium">✓ Best price at {selectedStore?.name || 'current store'}</span>
-                          {' '}for this item
-                        </p>
-                      </div>
-                    )}
-
-                    {/* View Full Comparison Button */}
-                    <button
-                      onClick={() => setSelectedProduct({
-                        id: product.id,
-                        name: product.name,
-                        price: product.price,
-                        salePrice: product.salePrice,
-                        isOnSale: product.isOnSale,
-                        brand: product.brand ?? undefined,
-                        category: product.category ?? undefined,
-                        matchConfidence: product.matchConfidence,
-                      })}
-                      className="mt-3 w-full py-2 text-sm font-medium text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
-                    >
-                      🔍 Compare all stores ({storePrices.length})
-                    </button>
-                  </div>
+                          className={isMatch ? "bg-gradient-to-br from-[#00450d] to-[#065f18] text-white p-3 rounded-full shadow-lg active:scale-90 transition-transform flex items-center justify-center flex-shrink-0" : "bg-[#cfe6f2] text-[#41493e] p-3 rounded-full opacity-30 cursor-not-allowed flex items-center justify-center flex-shrink-0"}>
+                          <span className="material-symbols-outlined">{isMatch ? 'menu_book' : 'block'}</span>
+                      </button>
+                  </article>
                 );
               })}
             </div>
           )}
 
-          {shoppingList.length > 0 && !showStoreComparison && (
-            /* Simple list view without comparison */
-            <div className="mt-4 space-y-3">
-              {shoppingList.map((product) => {
-                const currentPrice = product.isOnSale && product.salePrice 
-                  ? product.salePrice 
-                  : product.price;
-
-                return (
-                  <div
-                    key={product.id}
-                    className="rounded-xl bg-white p-4 shadow-sm border border-gray-100"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100">
-                          <svg className="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                          </svg>
-                        </div>
-                        <div>
-                          {product.isOnSale && (
-                            <span className="inline-block rounded bg-red-100 px-2 py-0.5 text-xs font-medium text-red-600 mb-1">
-                              🔥 SALE
-                            </span>
-                          )}
-                          <h3 className="font-semibold text-gray-900">{product.name}</h3>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        {product.isOnSale && product.salePrice ? (
-                          <>
-                            <p className="text-lg font-bold text-red-600">{product.salePrice.toFixed(2)}</p>
-                            <p className="text-xs text-gray-400 line-through">{product.price.toFixed(2)}</p>
-                          </>
-                        ) : (
-                          <p className="text-lg font-bold text-gray-900">{currentPrice.toFixed(2)}</p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
+          {/* Floating Action Button Contextual */}
+          <Link href="/scan"
+              className="fixed bottom-24 right-6 w-14 h-14 rounded-full bg-gradient-to-br from-[#00450d] to-[#065f18] text-white shadow-2xl flex items-center justify-center z-40 active:scale-95 transition-transform">
+              <span className="material-symbols-outlined">barcode_scanner</span>
+          </Link>
       </main>
 
       {/* Clear Confirmation Modal */}
@@ -630,8 +404,7 @@ export default function ListPage() {
           onClose={() => setSelectedProduct(null)}
           productId={selectedProduct.id}
           productName={selectedProduct.name}
-          storePrices={getStorePrices({ ...selectedProduct, isOnSale: selectedProduct.isOnSale, salePrice: selectedProduct.salePrice, price: selectedProduct.price } as typeof shoppingList[0])}
-          currentStore={selectedStore?.name ?? 'Current Store'}
+          currentStoreName={selectedStore?.name ?? null}
           currentPrice={selectedProduct.isOnSale && selectedProduct.salePrice ? selectedProduct.salePrice : selectedProduct.price}
         />
       )}

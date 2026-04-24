@@ -1,330 +1,332 @@
 'use client';
-
-import { useState, useRef, useCallback } from 'react';
-import Link from 'next/link';
-import { Camera, SearchX } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Camera, Zap, ZapOff, Loader2 } from 'lucide-react';
 import Navigation from '@/components/Navigation';
-import { EmptyState } from '@/components/EmptyState';
-import CameraCapture from '@/components/CameraCapture';
 import { useStore } from '@/store/useStore';
 
+const resizeImage = (dataUri: string, maxWidth = 800, maxHeight = 800): Promise<string> => {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+      if (width > maxWidth || height > maxHeight) {
+        if (width > height) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        } else {
+          width = Math.round((width * maxHeight) / height);
+          height = maxHeight;
+        }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.7));
+      } else {
+        resolve(dataUri);
+      }
+    };
+    img.src = dataUri;
+  });
+};
+
 export default function ScanPage() {
-  const [isScanning, setIsScanning] = useState(false);
-  const [scanResult, setScanResult] = useState<{
-    items: number;
-    savings: number;
-  } | null>(null);
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [showCamera, setShowCamera] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
   const { addScan } = useStore();
 
-  const handleScan = async (imageFile: File) => {
-    setIsScanning(true);
-    setSelectedImage(URL.createObjectURL(imageFile));
+  const [isClient, setIsClient] = useState(false);
+  const [cameraState, setCameraState] = useState<'idle' | 'starting' | 'active' | 'analyzing' | 'error'>('idle');
+  const [flashMode, setFlashMode] = useState<'off' | 'on'>('off');
+  const [capturedImage, setCapturedImage] = useState<string | null>(null);
 
-    // Simulate scanning delay
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-    // Mock scan result
-    const mockItems = Math.floor(Math.random() * 8) + 3;
-    const mockSavings = Math.random() * 15 + 5;
+  useEffect(() => {
+    setIsClient(true);
+    startCamera();
+    return () => stopCamera();
+  }, []);
 
-    setScanResult({
-      items: mockItems,
-      savings: mockSavings,
-    });
-
-    addScan({
-      imageUrl: selectedImage || '/placeholder-scan.jpg',
-      itemCount: mockItems,
-      savings: mockSavings,
-    });
-
-    setIsScanning(false);
+  const startCamera = async () => {
+    setCameraState('starting');
+    try {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
+      const constraints = {
+        video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false,
+      };
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      setCameraState('active');
+    } catch (err) {
+      console.error('Camera error:', err);
+      setCameraState('error');
+    }
   };
 
-  // Handle camera capture
-  const handleCameraCapture = useCallback((imageData: string) => {
-    setSelectedImage(imageData);
-    setShowCamera(false);
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+  };
+
+  const toggleFlash = () => {
+    setFlashMode(prev => prev === 'off' ? 'on' : 'off');
+    // Note: Actual flashlight control requires ImageCapture API which has limited browser support
+  };
+
+  const captureAndAnalyze = async () => {
+    if (!videoRef.current || !canvasRef.current) return;
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    const context = canvas.getContext('2d');
+    if (!context) return;
     
-    // Convert base64 to File-like blob for processing
-    fetch(imageData)
-      .then(res => res.blob())
-      .then(blob => {
-        const file = new File([blob], 'capture.jpg', { type: 'image/jpeg' });
-        handleScan(file);
+    // Calculate new dimensions while maintaining aspect ratio
+    const maxWidth = 800;
+    const maxHeight = 800;
+    let width = video.videoWidth;
+    let height = video.videoHeight;
+    
+    if (width > maxWidth || height > maxHeight) {
+      if (width > height) {
+        height = Math.round((height * maxWidth) / width);
+        width = maxWidth;
+      } else {
+        width = Math.round((width * maxHeight) / height);
+        height = maxHeight;
+      }
+    }
+    
+    canvas.width = width;
+    canvas.height = height;
+    context.drawImage(video, 0, 0, width, height);
+    
+    const imageData = canvas.toDataURL('image/jpeg', 0.7);
+    setCapturedImage(imageData);
+    stopCamera();
+
+    await processImage(imageData);
+  };
+
+  const processImage = async (dataUri: string) => {
+    setCameraState('analyzing');
+    try {
+      // Call the image analysis API
+      const response = await fetch('/api/scan/image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataUri }),
       });
-  }, []);
+      
+      if (!response.ok) {
+        throw new Error('Failed to analyze image');
+      }
+      
+      const data = await response.json();
+      const itemsCount = data.items?.length || 0;
+      
+      if (itemsCount === 0) {
+        addScan({
+          imageUrl: dataUri,
+          itemCount: 0,
+          savings: 0,
+        });
+        router.push('/list');
+        return;
+      }
 
-  // Handle image analysis (for API integration)
-  const handleImageAnalyze = useCallback(async (imageBlob: Blob) => {
-    // This will be called when the user confirms the photo
-    // In Phase 3, this will call the Gemini API for item detection
-    console.log('Image ready for analysis:', imageBlob.size, 'bytes');
-  }, []);
+      // Calculate real savings by matching products
+      let totalSavings = 0;
+      // Using '3' (Loblaws) as a default home store for demo purposes if not set
+      const homeStoreId = "3"; 
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+      const analyzePromises = data.items.map(async (item: { name: string }) => {
+        try {
+          const analyzeRes = await fetch('/api/scan/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              rawText: item.name,
+              currentStoreId: homeStoreId 
+            }),
+          });
+          
+          if (analyzeRes.ok) {
+            const analyzeData = await analyzeRes.json();
+            if (analyzeData.matched && analyzeData.savings) {
+              totalSavings += analyzeData.savings.amount || 0;
+            }
+          }
+        } catch (e) {
+          console.error('Error analyzing item:', item.name, e);
+        }
+      });
+
+      await Promise.all(analyzePromises);
+      
+      addScan({
+        imageUrl: dataUri,
+        itemCount: itemsCount,
+        savings: Number(totalSavings.toFixed(2)),
+      });
+      
+      // Redirect to list page after successful scan
+      router.push('/list');
+    } catch (error) {
+      console.error('Scan error:', error);
+      // Restart camera on error
+      setCapturedImage(null);
+      startCamera();
+    }
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      handleScan(file);
+      const reader = new FileReader();
+      reader.onload = async (event) => {
+        const dataUri = event.target?.result as string;
+        if (dataUri) {
+          setCapturedImage(dataUri);
+          stopCamera();
+          const resized = await resizeImage(dataUri);
+          await processImage(resized);
+        }
+      };
+      reader.readAsDataURL(file);
     }
   };
 
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    const file = e.dataTransfer.files?.[0];
-    if (file && (file.type === 'image/jpeg' || file.type === 'image/png')) {
-      handleScan(file);
-    }
-  };
-
-  const resetScan = () => {
-    setScanResult(null);
-    setSelectedImage(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
-  };
-
-  const openCamera = () => {
-    setShowCamera(true);
-  };
-
-  const closeCamera = () => {
-    setShowCamera(false);
-  };
+  if (!isClient) return null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50 pb-20">
-      {/* Header */}
-      <header className="sticky top-0 z-30 bg-white shadow-sm">
-        <div className="mx-auto flex h-16 max-w-lg items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-600">
-              <svg className="h-5 w-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </div>
-            <span className="text-xl font-bold text-gray-900">Cartly</span>
-          </Link>
+    <div className="bg-black text-white font-['Inter'] h-screen overflow-hidden flex flex-col">
+      <canvas ref={canvasRef} className="hidden" />
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleFileUpload}
+        accept="image/*"
+        className="hidden"
+      />
+      
+      <main className="relative flex-1 w-full bg-black overflow-hidden">
+        {/* Live Camera Feed or Captured Image */}
+        <div className="absolute inset-0 z-0">
+          {capturedImage ? (
+            <img src={capturedImage} alt="Captured" className="h-full w-full object-cover" />
+          ) : (
+            <video
+              ref={videoRef}
+              className="h-full w-full object-cover"
+              playsInline
+              muted
+              autoPlay
+            />
+          )}
         </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex flex-1 flex-col items-center justify-center px-4 py-6">
-        <input
-          type="file"
-          ref={fileInputRef}
-          accept="image/jpeg,image/png"
-          onChange={handleFileSelect}
-          className="hidden"
-        />
-
-        {/* Full-screen Camera Capture */}
-        {showCamera && (
-          <CameraCapture
-            onCapture={handleCameraCapture}
-            onClose={closeCamera}
-            onAnalyze={handleImageAnalyze}
-          />
+        
+        {/* Scanning Status Indicator */}
+        <div className="absolute top-12 left-6 z-20">
+          <div className="bg-black/40 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 flex items-center gap-3">
+            <div className={`w-2 h-2 rounded-full ${cameraState === 'analyzing' ? 'bg-blue-500' : 'bg-[#065f18]'} animate-pulse shadow-[0_0_8px_rgba(134,216,129,0.8)]`}></div>
+            <div className="flex flex-col">
+              <p className="text-[10px] uppercase font-bold text-[#a3f69c] leading-none mb-0.5 tracking-wider">
+                {cameraState === 'analyzing' ? 'Analyzing' : 'Scanning Live'}
+              </p>
+              <span className="text-xs font-medium text-white/90">
+                {cameraState === 'analyzing' ? 'Processing image...' : 'Detecting items...'}
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        {/* Upload Button (Top Right) */}
+        <div className="absolute top-12 right-6 z-20">
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="bg-black/40 backdrop-blur-md p-2.5 rounded-full border border-white/10 text-white/80 hover:text-white transition-colors"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          </button>
+        </div>
+        
+        {/* Scanning Overlay Text */}
+        {cameraState === 'active' && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center pointer-events-none">
+            <div className="px-6 py-3 rounded-full bg-black/30 backdrop-blur-sm border border-white/10">
+              <p className="text-white font-medium text-sm md:text-base tracking-wide">
+                Position your cart within the frame
+              </p>
+            </div>
+          </div>
         )}
-
-        {scanResult ? (
-          /* Scan Results */
-          <div className="w-full max-w-lg">
-            <div className="rounded-2xl bg-white p-6 shadow-lg">
-              <div className="text-center">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-                  <svg className="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <h2 className="mt-4 text-xl font-bold text-gray-900">Scan Complete!</h2>
-                <p className="mt-1 text-sm text-gray-500">We found these items in your cart</p>
-              </div>
-
-              {/* Results Summary */}
-              <div className="mt-6 grid grid-cols-2 gap-4">
-                <div className="rounded-xl bg-gray-50 p-4 text-center">
-                  <p className="text-3xl font-bold text-gray-900">{scanResult.items}</p>
-                  <p className="text-sm text-gray-500">Items detected</p>
-                </div>
-                <div className="rounded-xl bg-green-50 p-4 text-center">
-                  <p className="text-3xl font-bold text-green-600">
-                    ${scanResult.savings.toFixed(2)}
-                  </p>
-                  <p className="text-sm text-green-600">Potential savings</p>
-                </div>
-              </div>
-
-              {/* Savings Breakdown */}
-              <div className="mt-6 rounded-xl border border-gray-200 p-4">
-                <h3 className="font-semibold text-gray-900">Price Comparison</h3>
-                <p className="mt-2 text-sm text-gray-500">
-                  Based on your current store, you could save{' '}
-                  <span className="font-bold text-green-600">
-                    ${scanResult.savings.toFixed(2)}
-                  </span>{' '}
-                  by shopping at a competitor.
-                </p>
-              </div>
-
-              {/* Actions */}
-              <div className="mt-6 space-y-3">
-                <Link
-                  href="/list"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 py-4 font-semibold text-white min-h-[48px] hover:bg-green-700 transition-colors"
-                >
-                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                  </svg>
-                  View Full List
-                </Link>
-                <button
-                  onClick={resetScan}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-300 py-4 font-medium text-gray-700 min-h-[48px] hover:bg-gray-50 transition-colors"
-                >
-                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                  </svg>
-                  Scan Another Cart
-                </button>
-              </div>
-            </div>
+        
+        {/* Analyzing Overlay */}
+        {cameraState === 'analyzing' && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm">
+            <Loader2 className="w-12 h-12 text-[#a3f69c] animate-spin mb-4" />
+            <p className="text-white font-medium text-lg tracking-wide">Extracting items...</p>
           </div>
-        ) : isScanning ? (
-          /* Scanning Animation */
-          <div className="flex flex-col items-center">
-            {selectedImage && (
-              <div className="mb-6 overflow-hidden rounded-2xl">
-                <img
-                  src={selectedImage}
-                  alt="Scanning"
-                  className="h-48 w-auto object-cover"
-                />
-              </div>
-            )}
-            <div className="flex flex-col items-center">
-              <div className="relative">
-                <div className="h-16 w-16 animate-spin rounded-full border-4 border-gray-200 border-t-green-600" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <svg className="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
-                  </svg>
-                </div>
-              </div>
-              <p className="mt-4 text-lg font-semibold text-gray-900">Analyzing your cart...</p>
-              <p className="mt-1 text-sm text-gray-500">This may take a few seconds</p>
+        )}
+        
+        {/* Error Overlay */}
+        {cameraState === 'error' && (
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/80 px-6 text-center">
+            <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mb-4">
+              <Camera className="w-8 h-8 text-red-500" />
             </div>
-          </div>
-        ) : (scanResult as unknown as {items: number; savings: number})?.items === 0 ? (
-          /* No Items Detected Empty State */
-          <div className="w-full max-w-lg animate-fadeIn">
-            <EmptyState
-              icon={SearchX}
-              title="No Items Detected"
-              description="We couldn't find any items in your image. Try adjusting the lighting or angle."
-              action={{
-                label: 'Try Again',
-                onClick: resetScan,
-              }}
-            />
-            <div className="mt-8 rounded-xl bg-white p-4 shadow-sm border border-gray-100">
-              <h3 className="font-semibold text-gray-900">Tips for best results:</h3>
-              <ul className="mt-2 space-y-2 text-sm text-gray-600">
-                <li className="flex items-start gap-2">
-                  <svg className="mt-0.5 h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  Ensure good lighting on your cart items
-                </li>
-                <li className="flex items-start gap-2">
-                  <svg className="mt-0.5 h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  Capture a top-down or angled view
-                </li>
-              </ul>
-            </div>
-          </div>
-        ) : (
-          /* Scan Options - Pre-camera permission empty state */
-          <div className="w-full max-w-lg">
-            <EmptyState
-              icon={Camera}
-              title="Scan Your Receipt"
-              description="Take a photo of your grocery cart and we'll find the best prices for you."
-              action={{
-                label: 'Start Scanning',
-                onClick: () => fileInputRef.current?.click(),
-              }}
-            />
-
-            {/* Additional Scan Options */}
-            <div
-              className="mt-8 rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 p-8 text-center transition-colors hover:border-green-400 hover:bg-green-50 cursor-pointer animate-fadeIn"
-              onClick={() => fileInputRef.current?.click()}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={handleDrop}
-            >
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gray-100">
-                <svg className="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <p className="mt-4 font-semibold text-gray-900">Upload or drag & drop</p>
-              <p className="mt-1 text-sm text-gray-500">JPG or PNG (max 10MB)</p>
-            </div>
-
-            <div className="mt-4 flex items-center gap-4 px-4">
-              <div className="flex-1 h-px bg-gray-200" />
-              <span className="text-sm text-gray-400">or</span>
-              <div className="flex-1 h-px bg-gray-200" />
-            </div>
-
-            {/* Camera Button */}
+            <p className="text-white font-medium text-lg mb-2">Camera Access Denied</p>
+            <p className="text-white/60 text-sm mb-6 max-w-xs">Please allow camera access or upload an image from your gallery.</p>
             <button
-              onClick={openCamera}
-              className="mt-4 flex w-full items-center justify-center gap-3 rounded-xl bg-green-600 py-4 font-semibold text-white min-h-[56px] hover:bg-green-700 transition-colors"
+              onClick={() => fileInputRef.current?.click()}
+              className="bg-white text-black px-6 py-3 rounded-full font-semibold"
             >
-              <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              Take Photo
+              Upload Image
             </button>
-
-            {/* Tips */}
-            <div className="mt-8 rounded-xl bg-white p-4 shadow-sm border border-gray-100">
-              <h3 className="font-semibold text-gray-900">Tips for best results:</h3>
-              <ul className="mt-2 space-y-2 text-sm text-gray-600">
-                <li className="flex items-start gap-2">
-                  <svg className="mt-0.5 h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  Ensure good lighting on your cart items
-                </li>
-                <li className="flex items-start gap-2">
-                  <svg className="mt-0.5 h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  Capture a top-down or angled view
-                </li>
-                <li className="flex items-start gap-2">
-                  <svg className="mt-0.5 h-5 w-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  Include price tags when visible
-                </li>
-              </ul>
+          </div>
+        )}
+        
+        {/* Controls Layer */}
+        {cameraState !== 'analyzing' && (
+          <div className="absolute bottom-32 left-0 w-full z-20 flex flex-col items-center gap-6">
+            {/* Camera Shutter Button */}
+            <div className="relative group">
+              <div className="absolute inset-0 bg-[#00450d]/40 rounded-full blur-2xl scale-125 transition-transform"></div>
+              <button
+                onClick={captureAndAnalyze}
+                disabled={cameraState !== 'active'}
+                className="relative bg-gradient-to-br from-[#00450d] to-[#065f18] h-20 w-20 rounded-full flex items-center justify-center border-4 border-white shadow-2xl active:scale-95 transition-all duration-150 disabled:opacity-50"
+              >
+                <Camera className="text-white w-8 h-8" fill="currentColor" />
+              </button>
             </div>
+
+            {/* Flash Toggle */}
+            <button
+              onClick={toggleFlash}
+              className="bg-white/10 backdrop-blur-md h-12 w-12 rounded-full flex items-center justify-center text-white border border-white/20 hover:bg-white/20 transition-all"
+            >
+              {flashMode === 'off' ? <ZapOff className="w-5 h-5" /> : <Zap className="w-5 h-5" />}
+            </button>
           </div>
         )}
       </main>
-
-      {/* Bottom Navigation */}
       <Navigation />
     </div>
   );

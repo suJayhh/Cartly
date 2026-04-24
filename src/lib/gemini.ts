@@ -2,11 +2,17 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
-export async function analyzeReceipt(imageBase64: string): Promise<{
-  items: Array<{ name: string; estimatedPrice?: number }>;
+export async function analyzeCartImage(imageBase64: string): Promise<{
+  items: Array<{ name: string }>;
   confidence: number;
 }> {
-  const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-lite" });
+  const model = genAI.getGenerativeModel({ 
+    model: "gemini-2.0-flash-lite",
+    generationConfig: {
+      responseMimeType: "application/json",
+      temperature: 0.1,
+    }
+  });
   
   const imagePart = {
     inlineData: {
@@ -15,22 +21,19 @@ export async function analyzeReceipt(imageBase64: string): Promise<{
     }
   };
   
-  const prompt = `You are a grocery receipt analyzer. Analyze this image and extract all grocery items visible. 
-  For each item, provide:
-  - name: The product name
-  - estimatedPrice: The price if visible (in CAD)
+  // Extremely concise prompt to save tokens, combined with JSON mode
+  const prompt = `List grocery items in image. Output schema: {"items": [{"name": "string"}]}`;
   
-  Return a JSON array of items found. Focus on recognizable grocery products.`;
-  
-  const result = await model.generateContent([imagePart, prompt]);
-  const response = result.response;
-  const text = response.text();
-  
-  // Parse the JSON response
   try {
-    const items = JSON.parse(text.replace(/```json\n?|\n?```/g, ''));
-    return { items, confidence: 0.85 };
-  } catch {
+    const result = await model.generateContent([imagePart, prompt]);
+    const text = result.response.text();
+    const parsed = JSON.parse(text);
+    return { 
+      items: Array.isArray(parsed.items) ? parsed.items : [], 
+      confidence: 0.85 
+    };
+  } catch (error) {
+    console.error("Gemini parsing error:", error);
     return { items: [], confidence: 0 };
   }
 }

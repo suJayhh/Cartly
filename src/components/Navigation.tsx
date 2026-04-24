@@ -3,66 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useStore } from '@/store/useStore';
-
-const HomeIcon = ({ active }: { active: boolean }) => (
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke={active ? '#16a34a' : 'currentColor'}
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-    <polyline points="9 22 9 12 15 12 15 22" />
-  </svg>
-);
-
-const ScanIcon = ({ active }: { active: boolean }) => (
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke={active ? '#16a34a' : 'currentColor'}
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M3 7V5a2 2 0 0 1 2-2h2" />
-    <path d="M17 3h2a2 2 0 0 1 2 2v2" />
-    <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
-    <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
-    <line x1="7" y1="12" x2="17" y2="12" />
-  </svg>
-);
-
-const ListIcon = ({ active }: { active: boolean }) => (
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke={active ? '#16a34a' : 'currentColor'}
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <line x1="8" y1="6" x2="21" y2="6" />
-    <line x1="8" y1="12" x2="21" y2="12" />
-    <line x1="8" y1="18" x2="21" y2="18" />
-    <line x1="3" y1="6" x2="3.01" y2="6" />
-    <line x1="3" y1="12" x2="3.01" y2="12" />
-    <line x1="3" y1="18" x2="3.01" y2="18" />
-  </svg>
-);
+import { PiggyBank, Scan, Receipt } from 'lucide-react';
 
 const tabs = [
-  { href: '/', label: 'Home', icon: HomeIcon },
-  { href: '/scan', label: 'Scan', icon: ScanIcon },
-  { href: '/list', label: 'List', icon: ListIcon, showBadge: true },
+  { href: '/', label: 'Savings', icon: PiggyBank, showBadge: false },
+  { href: '/scan', label: 'Scan', icon: Scan, showBadge: false },
+  { href: '/list', label: 'List', icon: Receipt, showBadge: true },
 ];
 
 export default function Navigation() {
@@ -70,31 +16,88 @@ export default function Navigation() {
   const { shoppingList } = useStore();
   const cartItemCount = shoppingList.length;
 
-  return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-lg">
-      <div className="mx-auto flex h-16 max-w-lg items-center justify-around">
+  const isScanPage = pathname === '/scan';
+
+  // Scan page navigation is dark/transparent
+  if (isScanPage) {
+    return (
+      <nav className="bg-black/60 backdrop-blur-xl fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-8 pt-4 z-50 rounded-t-3xl border-t border-white/10">
         {tabs.map(({ href, label, icon: Icon, showBadge }) => {
           const isActive = pathname === href || (href !== '/' && pathname.startsWith(href));
+          
+          if (isActive) {
+            return (
+              <Link
+                key={href}
+                href={href}
+                className="flex flex-col items-center justify-center text-[#a3f69c] bg-white/5 rounded-2xl px-6 py-2"
+              >
+                <Icon className="mb-1 h-6 w-6" strokeWidth={2.5} />
+                <span className="font-['Inter'] text-[10px] font-medium tracking-wide uppercase">{label}</span>
+              </Link>
+            );
+          }
+          
           return (
             <Link
               key={href}
               href={href}
-              className={`relative flex flex-col items-center justify-center gap-1 px-6 py-2 min-w-[64px] min-h-[44px] transition-colors ${
-                isActive ? 'text-green-600' : 'text-gray-500 hover:text-gray-700'
-              }`}
+              className="flex flex-col items-center justify-center text-white/60 px-6 py-2 hover:text-white transition-all relative"
             >
-              <Icon active={isActive} />
-              <span className="text-xs font-medium">{label}</span>
-              {/* Badge for cart items */}
+              <Icon className="mb-1 h-6 w-6" strokeWidth={2} />
+              <span className="font-['Inter'] text-[10px] font-medium tracking-wide uppercase">{label}</span>
               {showBadge && cartItemCount > 0 && (
-                <span className="absolute -top-1 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white animate-pulse-slow">
+                <span className="absolute top-1 right-3 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
                   {cartItemCount > 99 ? '99+' : cartItemCount}
                 </span>
               )}
             </Link>
           );
         })}
-      </div>
+      </nav>
+    );
+  }
+
+  // Light theme for other pages
+  return (
+    <nav className="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-[#ffffff] dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 shadow-[0_-4px_24px_rgba(7,30,39,0.06)] z-50">
+      {tabs.map(({ href, label, icon: Icon, showBadge }) => {
+        const isActive = pathname === href || (href !== '/' && pathname.startsWith(href));
+        
+        if (isActive) {
+          return (
+            <Link
+              key={href}
+              href={href}
+              className="flex flex-col items-center justify-center bg-[#a3f69c] dark:bg-green-900/40 text-[#00450d] dark:text-green-200 rounded-xl px-4 py-1 active:scale-90 transition-transform duration-200 relative"
+            >
+              <Icon className="mb-1 h-6 w-6" strokeWidth={2.5} />
+              <span className="font-['Inter'] text-[11px] font-medium">{label}</span>
+              {showBadge && cartItemCount > 0 && (
+                <span className="absolute -top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
+                  {cartItemCount > 99 ? '99+' : cartItemCount}
+                </span>
+              )}
+            </Link>
+          );
+        }
+        
+        return (
+          <Link
+            key={href}
+            href={href}
+            className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 px-4 py-1 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-90 transition-transform duration-200 relative"
+          >
+            <Icon className="mb-1 h-6 w-6" strokeWidth={2} />
+            <span className="font-['Inter'] text-[11px] font-medium">{label}</span>
+            {showBadge && cartItemCount > 0 && (
+              <span className="absolute -top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
+                {cartItemCount > 99 ? '99+' : cartItemCount}
+              </span>
+            )}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

@@ -1,140 +1,51 @@
-import { NextRequest, NextResponse } from "next/server";
-import { localDb } from "@/db/index";
-import { pricing, products, stores } from "@/db/schema";
-import { eq, and, asc } from "drizzle-orm";
+import { NextResponse } from 'next/server';
+import { db } from '@/db';
+import { pricing, stores } from '@/db/schema';
+import { eq } from 'drizzle-orm';
 
-export async function GET(request: NextRequest) {
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const productId = searchParams.get('productId');
+
+  if (!productId) {
+    return NextResponse.json({ error: 'Product ID is required' }, { status: 400 });
+  }
+
   try {
-    const { searchParams } = new URL(request.url);
-    const storeId = searchParams.get("storeId");
-    const productId = searchParams.get("productId");
-
-    // Handle productId-only request (cross-store price comparison)
-    if (productId && !storeId) {
-      const parsedProductId = parseInt(productId, 10);
-      
-      // Get pricing for this product across all stores
-      const pricingRecords = await localDb
-        .select({
-          storeId: pricing.storeId,
-          price: pricing.price,
-          rawName: pricing.rawName,
-          updatedAt: pricing.updatedAt,
-          storeName: stores.name,
-          slug: stores.slug,
-        })
-        .from(pricing)
-        .innerJoin(stores, eq(pricing.storeId, stores.id))
-        .where(eq(pricing.productId, parsedProductId))
-        .orderBy(asc(pricing.price)); // Sort by price ascending
-
-      const result = pricingRecords.map((record) => ({
-        storeId: record.storeId,
-        storeName: record.storeName || "Unknown Store",
-        chainBrand: record.slug, // Use slug as chain brand
-        price: record.price,
-        originalPrice: record.price,
-        isOnSale: false,
-        salePrice: null,
-        validFrom: null,
-        validTo: null,
-      }));
-
-      return NextResponse.json(
-        {
-          productId: parsedProductId,
-          pricing: result,
-          count: result.length,
-          cheapestStore: result[0]?.storeName || null,
-          lowestPrice: result[0]?.price || null,
-        },
-        {
-          headers: {
-            "Cache-Control": "public, s-maxage=60, stale-while-revalidate=30",
-          },
-        }
-      );
-    }
-
-    // Handle storeId-only request (existing functionality)
-    if (!storeId) {
-      return NextResponse.json(
-        { error: "storeId or productId parameter is required" },
-        { status: 400 }
-      );
-    }
-
-    // Build query conditions
-    const parsedStoreId = parseInt(storeId, 10);
-    const conditions = [eq(pricing.storeId, parsedStoreId)];
-    if (productId) {
-      conditions.push(eq(pricing.productId, parseInt(productId, 10)));
-    }
-
-    // Fetch pricing with product and store details
-    const pricingRecords = await localDb
+    // Join pricing with stores to get store names and details
+    const results = await db
       .select({
-        id: pricing.id,
-        price: pricing.price,
-        rawName: pricing.rawName,
-        updatedAt: pricing.updatedAt,
-        productId: products.id,
-        productName: products.normalizedName,
-        productBrand: products.brand,
-        productStandardUnit: products.standardUnit,
-        productUpc: products.upc,
-        storeId: stores.id,
+        storeId: pricing.storeId,
         storeName: stores.name,
         storeSlug: stores.slug,
+        storeLogoUrl: stores.logoUrl,
+        price: pricing.price,
+        unitPrice: pricing.unitPrice,
+        unitSize: pricing.unitSize,
+        rawName: pricing.rawName,
+        flyerProofUrl: pricing.flyerProofUrl,
+        validUntil: pricing.validUntil,
       })
       .from(pricing)
-      .innerJoin(products, eq(pricing.productId, products.id))
       .innerJoin(stores, eq(pricing.storeId, stores.id))
-      .where(and(...conditions));
+      .where(eq(pricing.productId, productId));
 
-    return NextResponse.json(
-      {
-        pricing: pricingRecords.map(record => ({
-          id: record.id,
-          price: record.price,
-          rawName: record.rawName,
-          isOnSale: false,
-          salePrice: null,
-          validFrom: null,
-          validTo: null,
-          flyerProofUrl: null,
-          sourceUrl: null,
-          product: {
-            id: record.productId,
-            name: record.productName,
-            brand: record.productBrand,
-            category: null,
-            standardUnit: record.productStandardUnit,
-            imageUrl: null,
-            upc: record.productUpc,
-          },
-          store: {
-            id: record.storeId,
-            name: record.storeName,
-            chainBrand: record.storeSlug,
-            address: null,
-          },
-        })),
-        storeId: parsedStoreId,
-        productId: productId ? parseInt(productId, 10) : null,
-        count: pricingRecords.length,
-      },
-      {
-        headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=30",
-        },
-      }
-    );
+    // Sort by price ascending
+    const sortedResults = results.sort((a, b) => a.price - b.price);
+
+    // Mark best price
+    const minPrice = sortedResults.length > 0 ? sortedResults[0].price : 0;
+    
+    const formattedPricing = sortedResults.map((item) => ({
+      ...item,
+      isBestPrice: item.price === minPrice,
+      isFlyerDeal: !!item.flyerProofUrl,
+      validUntil: item.validUntil ? new Date(item.validUntil).toISOString() : null,
+    }));
+
+    return NextResponse.json({ pricing: formattedPricing });
   } catch (error) {
-    console.error("Error fetching pricing:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch pricing" },
-      { status: 500 }
-    );
+    console.error('Error fetching pricing:', error);
+    return NextResponse.json({ error: 'Failed to fetch pricing' }, { status: 500 });
   }
 }

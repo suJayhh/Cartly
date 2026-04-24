@@ -5,15 +5,22 @@
     {
       "idx": 0,
       "version": "6",
-      "when": 1776913171228,
+      "when": 1713500000000,
       "tag": "0000_panoramic_ultragirl",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "6",
-      "when": 1745472000000,
+      "when": 1713600000000,
       "tag": "0001_schema_expansion",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1713900000000,
+      "tag": "0002_stores_location",
       "breakpoints": true
     }
   ]

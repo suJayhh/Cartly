@@ -1,132 +1,187 @@
 /**
- * Type definitions for Cartly PWA
- * Aligned with database schema
+ * Cartly Core Type Definitions
+ *
+ * Aligned with actual Drizzle ORM schema:
+ * - products: id (text), upc, normalizedName, brand, standardUnit, createdAt
+ * - stores: id (text), name, slug, logoUrl, flyerUrl, createdAt, lat, lng, postalCode
+ * - pricing: id (text), productId (text), storeId (text), price, rawName, unitSize, unitPrice, flyerProofUrl, validUntil, updatedAt
+ * - users: id (text), deviceId, homeLocation, createdAt
+ * - scanHistory: id (text), userId (text), storeId (text), scannedAt
+ * - scanItems: id (text), scanId (text), productId (text), priceFound, homeStorePrice, bestStoreId (text), bestPrice, savings
  */
 
-// Product interface matching the products table
+// ─── Product ─────────────────────────────────────────────────────────────────
+
 export interface Product {
-  id: number;
-  upc?: string | null;
-  name: string;
-  normalizedName?: string;
-  brand?: string | null;
-  category?: string | null;
-  standardUnit?: string | null;
-  imageUrl?: string | null;
-}
-
-// Store interface matching the stores table
-export interface Store {
-  id: number;
-  name: string;
-  slug?: string;
-  chainBrand?: string;
-  logoUrl?: string | null;
-  location?: string | null;
-  address?: string | null;
-  postalCode?: string | null;
-  storeCode?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
-}
-
-// Scan item interface - individual item from a scan analysis
-export interface ScanItem {
-  id?: number;
-  name: string;
-  detectedPrice?: number | null;
-  matchedPrice?: number | null;
-  potentialSavings?: number | null;
-  productId?: number | null;
-  detectedName?: string;
-}
-
-// Scan result - collection of scanned items with summary
-export interface ScanResult {
-  id: number;
-  items: ScanItem[];
-  totalSavings: number;
+  id: string;
+  upc: string | null;
+  normalizedName: string | null;
+  brand: string | null;
+  standardUnit: string | null;
   createdAt: Date;
 }
 
-// Pricing info for a product at a specific store
+// ─── Store ───────────────────────────────────────────────────────────────────
+
+export interface Store {
+  id: string;
+  name: string;
+  slug: string;
+  logoUrl: string | null;
+  flyerUrl: string | null;
+  lat: number | null;
+  lng: number | null;
+  postalCode: string | null;
+  createdAt: Date;
+}
+
+// ─── Pricing ─────────────────────────────────────────────────────────────────
+
 export interface Pricing {
-  id: number;
-  productId: number;
-  storeId: number;
+  id: string;
+  productId: string;
+  storeId: string;
   price: number;
-  rawName?: string;
-  isOnSale?: boolean;
-  salePrice?: number | null;
-  validFrom?: Date | null;
-  validTo?: Date | null;
+  rawName: string | null;
+  unitSize: string | null;
+  unitPrice: number | null;
+  flyerProofUrl: string | null;
+  validUntil: Date | null;
+  updatedAt: Date;
+}
+
+// ─── User ────────────────────────────────────────────────────────────────────
+
+export interface User {
+  id: string;
+  deviceId: string;
+  homeLocation: string | null;
+  createdAt: Date;
+}
+
+// ─── Scan History ────────────────────────────────────────────────────────────
+
+export interface ScanHistory {
+  id: string;
+  userId: string;
+  storeId: string;
+  scannedAt: Date;
+}
+
+export interface ScanItem {
+  id: string;
+  scanId: string;
+  productId: string;
+  priceFound: number;
+  homeStorePrice: number | null;
+  bestStoreId: string | null;
+  bestPrice: number | null;
+  savings: number | null;
+}
+
+// ─── Scan Result (API response shape) ────────────────────────────────────────
+
+export interface ScanResult {
+  matched: boolean;
+  match?: {
+    productId: string;
+    productName: string;
+    brand?: string | null;
+    confidence: number;
+    strategy: 'upc' | 'fuzzy' | 'gemini' | 'none';
+    standardUnit?: string | null;
+  };
+  prices?: StorePriceResult[];
+  bestPrice?: number | null;
+  bestPriceStore?: string | null;
+  averagePrice?: number | null;
+  priceRange?: { min: number; max: number } | null;
+  flyerDealsCount?: number;
+  savings?: SavingsInfo | null;
+}
+
+export interface StorePriceResult {
+  storeId: string;
+  storeName: string;
+  storeSlug?: string;
+  storeLogoUrl?: string | null;
+  price: number;
+  unitPrice?: number | null;
+  unitSize?: string | null;
+  rawName?: string | null;
   flyerProofUrl?: string | null;
-  sourceUrl?: string | null;
+  validUntil?: Date | null;
+  isFlyerDeal: boolean;
+  isBestPrice: boolean;
 }
 
-// Selected store state
-export interface SelectedStore {
-  storeId: number | null;
-  storeName: string | null;
+export interface SavingsInfo {
+  homeStorePrice: number;
+  bestPrice: number;
+  bestPriceStore: string;
+  amount: number;
+  percentage: number;
+  isFlyerDeal: boolean;
 }
 
-// Location interface for coordinates
+// ─── Shopping List ───────────────────────────────────────────────────────────
+
+export interface ShoppingListItem {
+  id: string; // This is the productId
+  name: string;
+  brand?: string | null;
+  price: number;
+  quantity: number;
+  checked: boolean;
+  bestPrice?: number | null;
+  bestStore?: string | null;
+  savings?: number;
+}
+
+// ─── Location ────────────────────────────────────────────────────────────────
+
 export interface Location {
   lat: number;
   lng: number;
 }
 
-// Store with distance (for proximity calculations)
+// ─── Store with distance (for nearby stores) ─────────────────────────────────
+
 export interface StoreWithDistance extends Store {
   distance?: number;
 }
 
-// Store state interface
-export interface StoreState {
-  // Selected Store
-  selectedStore: SelectedStore;
-  
-  // Cart/Shopping List
-  cart: string[];
-  
-  // Postal Code
+// ─── Pricing API Response (from /api/pricing) ──────────────────────────────
+
+export interface PricingApiResponse {
+  pricing: StorePriceResult[];
+}
+
+// ─── Cartly Global Store (Zustand) ──────────────────────────────────────────
+
+export interface CartlyStore {
+  selectedStore: {
+    id: string | null;
+    name: string | null;
+  } | null;
+  shoppingList: ShoppingListItem[];
   postalCode: string | null;
-  
-  // Location (from geolocation or postal code lookup)
   location: Location | null;
+  scanHistory: { imageUrl: string; itemCount: number; savings: number; date: string }[];
   
-  // Scan Results
-  scanResults: ScanResult | null;
-  
-  // Device ID
-  deviceId: string | null;
-}
-
-// Store actions interface
-export interface StoreActions {
-  // Selected Store actions
-  setSelectedStore: (storeId: number, storeName: string) => void;
-  clearSelectedStore: () => void;
-  
-  // Cart actions
-  addToList: (productId: string) => void;
-  removeFromList: (productId: string) => void;
-  clearList: () => void;
-  isInList: (productId: string) => boolean;
-  
-  // Postal Code actions
-  setPostalCode: (code: string) => void;
-  
-  // Location actions
+  setSelectedStore: (store: { id: string; name: string } | null) => void;
+  addToShoppingList: (item: ShoppingListItem) => void;
+  removeFromShoppingList: (productId: string) => void;
+  toggleItemChecked: (productId: string) => void;
+  clearShoppingList: () => void;
+  setPostalCode: (code: string | null) => void;
   setLocation: (location: Location | null) => void;
-  
-  // Scan Results actions
-  setScanResults: (items: ScanItem[]) => void;
-  clearScanResults: () => void;
-  
-  // Device ID actions
-  getDeviceId: () => string;
+  addScan: (scan: { imageUrl: string; itemCount: number; savings: number }) => void;
 }
 
-// Full store type combining state and actions
-export type CartlyStore = StoreState & StoreActions;
+// ─── API Response Wrappers ───────────────────────────────────────────────────
+
+export interface ApiResponse<T> {
+  data?: T;
+  error?: string;
+}

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Aisle Insight - Item Comparison</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed": "#ffd9e2",
+                        "on-surface-variant": "#41493e",
+                        "on-tertiary-fixed": "#3e001d",
+                        "on-surface": "#071e27",
+                        "surface-container-lowest": "#ffffff",
+                        "surface": "#f3faff",
+                        "inverse-on-surface": "#dff4ff",
+                        "surface-container": "#dbf1fe",
+                        "tertiary-fixed-dim": "#ffb1c8",
+                        "primary-container": "#065f18",
+                        "surface-container-highest": "#cfe6f2",
+                        "on-background": "#071e27",
+                        "on-primary-container": "#86d881",
+                        "error": "#ba1a1a",
+                        "primary": "#00450d",
+                        "secondary-container": "#54a0fe",
+                        "on-primary-fixed": "#002204",
+                        "on-secondary-fixed": "#001c3a",
+                        "primary-fixed-dim": "#88d982",
+                        "surface-container-low": "#e6f6ff",
+                        "on-secondary-fixed-variant": "#004786",
+                        "on-primary-fixed-variant": "#005312",
+                        "surface-dim": "#c7dde9",
+                        "inverse-primary": "#88d982",
+                        "background": "#f3faff",
+                        "surface-tint": "#1b6d24",
+                        "on-secondary": "#ffffff",
+                        "surface-container-high": "#d5ecf8",
+                        "on-error": "#ffffff",
+                        "secondary": "#005faf",
+                        "tertiary-container": "#883454",
+                        "on-tertiary-container": "#ffaec6",
+                        "inverse-surface": "#1e333c",
+                        "secondary-fixed-dim": "#a5c8ff",
+                        "primary-fixed": "#a3f69c",
+                        "surface-variant": "#cfe6f2",
+                        "outline": "#717a6d",
+                        "on-error-container": "#93000a",
+                        "surface-bright": "#f3faff",
+                        "on-secondary-container": "#003567",
+                        "outline-variant": "#c0c9bb",
+                        "secondary-fixed": "#d4e3ff",
+                        "on-tertiary-fixed-variant": "#7a2949",
+                        "on-primary": "#ffffff",
+                        "tertiary": "#6b1d3d",
+                        "on-tertiary": "#ffffff",
+                        "error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .glass-effect {
+            background: rgba(243, 250, 255, 0.7);
+            backdrop-filter: blur(16px);
+        }
+
+        .custom-gradient-cta {
+            background: linear-gradient(135deg, #00450d 0%, #065f18 100%);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+
+<body class="bg-surface font-body text-on-surface">
+    <!-- Header Section (TopAppBar Shared Component) -->
+    <header class="w-full top-0 sticky z-50 bg-[#f3faff] dark:bg-slate-900 flex justify-between items-center px-4 py-4">
+        <div class="flex items-center gap-3">
+            <div class="relative group">
+                <button
+                    class="flex items-center gap-2 bg-surface-container rounded-full pl-2 pr-3 py-1.5 hover:bg-surface-container-high transition-colors active:scale-95 border border-outline-variant/30">
+                    <div
+                        class="w-7 h-7 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-sm">
+                        <img alt="Loblaws" class="w-5 h-5 object-contain"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqJie2Bn_XjukuB5e6wrr2SbphY1hS_zEJOCAXOIv2a3tN356PUrHF3ISHsGsebWmLDhuIQPVhK-8n4HrqAWPAvBztQva4hxdUUDQx6kEuRLAMArcuV-XrkuICS8zijqhm0tMM4J9EJngW_Ay5dXMd3wB1LDxnpvgMkTJ4Esc_hGgstadXAPBGTsjoHY4_0qCLQmX9elxy2hv4CNIhv-BMQ4B_4ghWA1_Q4gz66-51GxslgrNaBMPT7-wbkJPeXwtCuOH_TqqHc9iq" />
+                    </div>
+                    <span class="font-headline font-bold text-sm text-green-900">Loblaws</span>
+                    <span class="material-symbols-outlined text-sm leading-none"
+                        data-icon="keyboard_arrow_down">keyboard_arrow_down</span>
+                </button>
+                <!-- Dropdown Menu Placeholder -->
+                <div
+                    class="hidden group-focus-within:block absolute top-full left-0 mt-2 w-48 bg-surface-container-lowest rounded-xl shadow-xl border border-outline-variant/20 overflow-hidden z-50">
+                    <div
+                        class="px-4 py-2 border-b border-outline-variant/10 bg-surface-container-low text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        Change Store</div>
+                    <button
+                        class="w-full flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low transition-colors">
+                        <img class="w-5 h-5 object-contain"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzH345SUikWWKl33R_0GQutphCh9zd8XyjG3Er49ox4gNZP7H43vmmlx5FZUut6XNMMg3aOOvgVk7ZF3DDnaWdP5B2EqBVXiUkcZ-ymIsE-FSGQr8phxeb6w8ta_RiSs9rrIMSzAjYcr44iUgZXzXgKYC83I98dDsDBmEiXhXFli8WAvJvlPRhKJB2MRlc5KGY8mkvwhO8qDKYoH410QWeSEHIzij-GZHB7Uldyr01z5QYSo2uJ0lPV9TkGiQHg1bnpa6mm9TowdF7" />
+                        <span class="text-sm font-medium">Superstore</span>
+                    </button>
+                    <button
+                        class="w-full flex items-center gap-3 px-4 py-3 hover:bg-surface-container-low transition-colors">
+                        <img class="w-5 h-5 object-contain"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCW9VQmRTbxekoPaUE8DAlu6F6lAx4cG1NB_e9rDuEFJ3gFtLLLAalam8Du_fx6kuuLI1pk28LBmsY2ZL2AiKF7SARB8M1LplVaasQkt_AHVKK3YGdPafOF3TBlm9xPUkSnu00f4oWvGCu-y3mTIr1bbybksPuUsrIj6lvvweu9YNaZe9gMK-5ESJnwskf_RJkK27eQGcNbyA3BSOMya988bTTLoDF8SVS1wJH-8mPfC6j_zz2As8rk0hk2Tk-w4V_Y2N_e-bX-NGIw" />
+                        <span class="text-sm font-medium">No Frills</span>
+                    </button>
+                </div>
+            </div>
+            <div
+                class="flex items-center gap-1 bg-surface-container-low px-2 py-1 rounded-full border border-outline-variant/20 ml-2">
+                <span class="material-symbols-outlined text-[14px] text-secondary">location_on</span>
+                <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Richmond Hill,
+                    ON</span>
+            </div>
+            <h1
+                class="hidden sm:block font-['Plus_Jakarta_Sans'] font-bold tracking-tight text-xl text-green-900 dark:text-green-500">
+                Aisle Insight</h1>
+        </div>
+        <div class="flex items-center">
+            <button
+                class="hover:opacity-80 transition-opacity active:scale-95 duration-150 text-green-900 dark:text-green-400">
+                <span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+            </button>
+        </div>
+    </header>
+    <main class="max-w-2xl mx-auto px-4 pt-4 pb-32">
+        <!-- Summary Dashboard -->
+        <section class="mb-8 flex flex-col gap-4">
+            <div
+                class="bg-surface-container-lowest rounded-full p-6 shadow-[0_4px_24px_rgba(7,30,39,0.04)] relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 bg-secondary h-full"></div>
+                <div class="flex flex-col gap-1">
+                    <span class="font-label text-label-md text-slate-500 uppercase tracking-widest">Potential
+                        Savings</span>
+                    <div class="flex items-baseline gap-2">
+                        <span class="font-headline font-extrabold text-4xl text-primary">$12.45</span>
+                        <span class="font-body text-secondary text-sm font-semibold">4 Matches Found</span>
+                    </div>
+                </div>
+                <!-- Subtle Texture Placeholder -->
+                <div class="absolute -right-4 -bottom-4 opacity-5 pointer-events-none">
+                    <span class="material-symbols-outlined text-9xl" data-icon="savings">savings</span>
+                </div>
+            </div>
+            <p class="text-on-surface-variant text-sm px-2">Showing comparison results for <span
+                    class="font-bold">Loblaws Richmond Hill</span>.</p>
+        </section>
+        <!-- Item List (Canadian Store Comparison) -->
+        <div class="space-y-4">
+            <!-- Item 1: Real Canadian Superstore Match -->
+            <article
+                class="bg-surface-container-lowest rounded-full p-4 flex gap-4 items-center group transition-all duration-300">
+                <div class="relative w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-surface-container-low">
+                    <img alt="" class="w-full h-full object-cover"
+                        data-alt="Close-up of a carton of fresh organic milk on a bright white kitchen counter with soft natural lighting"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuAuGBDq8clqm5SFmlEY3-_3gz2g7MolLFiWBlIkQyONEzuF5RtTg3LR80_FUbQtNkcHKMzk-cxeRxdC3nPSs7fwK0ZvT9AP8boiwLfS2xS0n9FtCvgw0l5Hdjj3ivtMu9o75oD7xjN1CSQoGeP90q7a6hxK58rDV0r9hkXSgAdVUL_yy7PQ27k80gjiBj1bTWqlzsQBJ0Bd-jO4M3m6GJwNxxqMCu2dYIqkhY5816nrA4nLLYwgMoW97xIWhwYE-cIF47ftsQCxsY-D" />
+                    <div class="absolute top-1 left-1">
+                        <span
+                            class="bg-primary-fixed text-on-primary-fixed text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-tight">Match</span>
+                    </div>
+                </div>
+                <div class="flex-grow flex flex-col gap-1">
+                    <h3 class="font-body font-semibold text-on-surface text-base">Organic Whole Milk 2L</h3>
+                    <div class="flex items-center gap-3">
+                        <div class="flex flex-col">
+                            <span class="font-label text-[10px] text-slate-400">Current</span>
+                            <span class="font-body text-sm font-medium">$5.99</span>
+                        </div>
+                        <div class="h-6 w-px bg-outline-variant opacity-20"></div>
+                        <div class="flex flex-col">
+                            <span class="font-label text-[10px] text-secondary font-bold">Superstore - 0.8km away</span>
+                            <span class="font-body text-sm font-bold text-primary">$5.49</span>
+                        </div>
+                    </div>
+                </div>
+                <button
+                    class="custom-gradient-cta text-on-primary p-3 rounded-full shadow-lg active:scale-90 transition-transform flex items-center justify-center">
+                    <span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+                </button>
+            </article>
+            <!-- Item 2: Walmart Canada Match -->
+            <article
+                class="bg-surface-container-lowest rounded-full p-4 flex gap-4 items-center group transition-all duration-300">
+                <div class="relative w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-surface-container-low">
+                    <img alt="" class="w-full h-full object-cover"
+                        data-alt="Professional studio shot of a red tomato soup can against a clean teal background with soft shadows"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBI95IpjzK2CSwIPFl6bgzKC0EHqZ-3FpL2jCa8-Clk_6SHeQSlc2g6aGlHUMl2YJas14pWEvfMHebOrM_RuxwtMh1TjDm-3jmkYx8QUbpdCZZw0C1kxqJqSpcbvEadYO3wgBUbPxnocBMtC_PNkSNkBuyIyU6gw6BnxDdkou1hkipBo8E0XwMAKxSoIerUSvB9D3FHwuODxjNcsZkrI-QQEL7BuKlfShuyBK7Ltky35tQghuq0tD65diBy-odMlduBJAEj3B4Ey98V" />
+                    <div class="absolute top-1 left-1">
+                        <span
+                            class="bg-primary-fixed text-on-primary-fixed text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-tight">Match</span>
+                    </div>
+                </div>
+                <div class="flex-grow flex flex-col gap-1">
+                    <h3 class="font-body font-semibold text-on-surface text-base">Tomato Soup 540ml</h3>
+                    <div class="flex items-center gap-3">
+                        <div class="flex flex-col">
+                            <span class="font-label text-[10px] text-slate-400">Current</span>
+                            <span class="font-body text-sm font-medium">$2.49</span>
+                        </div>
+                        <div class="h-6 w-px bg-outline-variant opacity-20"></div>
+                        <div class="flex flex-col">
+                            <span class="font-label text-[10px] text-secondary font-bold">Walmart CA - 1.2km away</span>
+                            <span class="font-body text-sm font-bold text-primary">$1.87</span>
+                        </div>
+                    </div>
+                </div>
+                <button
+                    class="custom-gradient-cta text-on-primary p-3 rounded-full shadow-lg active:scale-90 transition-transform flex items-center justify-center">
+                    <span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+                </button>
+            </article>
+            <!-- Item 3: No Frills Match -->
+            <article
+                class="bg-surface-container-lowest rounded-full p-4 flex gap-4 items-center group transition-all duration-300">
+                <div class="relative w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-surface-container-low">
+                    <img alt="" class="w-full h-full object-cover"
+                        data-alt="Three ripe yellow bananas on a minimalist beige background with elegant side lighting"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuA577dXuaSRgeuaOsPO9XajphV7WZq8mBkehK9NZr9Cs0vW90f7zMCDlrfZ6Z91ptxkGqnCP2_5rB8MVaTGEvzel1-epuMjDUGKiqhHD_pWZ8xVqC9XMoIjU0ZGkHcwJXZfP_HNCUs6XheuyeEhCtzW7MMCtgi4K9VZB5BXkDtRJS_CkN6-X-93yj5S8cNfSPdAM9T8YDmu-1i0zD-1ix81uWMVVyBvmAGpsb2FcivLxPjXmPmpTOLLH0bCs0GVemOU1zKEq83lbl9h" />
+                    <div class="absolute top-1 left-1">
+                        <span
+                            class="bg-primary-fixed text-on-primary-fixed text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-tight">Match</span>
+                    </div>
+                </div>
+                <div class="flex-grow flex flex-col gap-1">
+                    <h3 class="font-body font-semibold text-on-surface text-base">Bananas Cavendish</h3>
+                    <div class="flex items-center gap-3">
+                        <div class="flex flex-col">
+                            <span class="font-label text-[10px] text-slate-400">Current</span>
+                            <span class="font-body text-sm font-medium">$0.89/lb</span>
+                        </div>
+                        <div class="h-6 w-px bg-outline-variant opacity-20"></div>
+                        <div class="flex flex-col">
+                            <span class="font-label text-[10px] text-secondary font-bold">No Frills - 0.5km away</span>
+                            <span class="font-body text-sm font-bold text-primary">$0.67/lb</span>
+                        </div>
+                    </div>
+                </div>
+                <button
+                    class="custom-gradient-cta text-on-primary p-3 rounded-full shadow-lg active:scale-90 transition-transform flex items-center justify-center">
+                    <span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+                </button>
+            </article>
+            <!-- Item 4: No Match -->
+            <article class="bg-surface-container-low/50 rounded-full p-4 flex gap-4 items-center opacity-80">
+                <div class="relative w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-surface-container-low">
+                    <img alt="" class="w-full h-full object-cover grayscale-[0.2]"
+                        data-alt="Artisan cluster of fresh green grapes with water droplets, sharp focus on dark rustic surface"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYjsHvkKhtguRXOaZchv6sX9Jzzish0wx4MOmcmPvbg-juxGOCU_aTBSun76XaS3k5MrRw8KtzBjGynai4nHmyNSeVnzbj-NsjcnIKnU3Qhzq_eUacbp-YrVoczXJ7CKVg87qWX27xs4ld3RDldteoVKs3i7_clU7cX-nK6Gi60_kGhdnUkA1RdokQSn6LaiDbiizOq1Zp_5xbhgZ7n_1X8VL48EwMJz5j6TDyxA1Sk1fdYQsmAZKgGMRYw0kUjHsXRrhis6YCgVbS" />
+                </div>
+                <div class="flex-grow flex flex-col gap-1">
+                    <h3 class="font-body font-semibold text-on-surface text-base">Seedless Green Grapes</h3>
+                    <div class="flex items-center gap-3">
+                        <div class="flex flex-col">
+                            <span class="font-label text-[10px] text-slate-400">Current</span>
+                            <span class="font-body text-sm font-medium">$3.99/lb</span>
+                        </div>
+                        <div class="h-6 w-px bg-outline-variant opacity-20"></div>
+                        <div class="flex flex-col">
+                            <span class="font-label text-[10px] text-slate-400 italic">No matches</span>
+                            <span class="font-body text-sm font-medium text-slate-400">—</span>
+                        </div>
+                    </div>
+                </div>
+                <button
+                    class="bg-surface-container-highest text-on-surface-variant p-3 rounded-full opacity-30 cursor-not-allowed">
+                    <span class="material-symbols-outlined" data-icon="block">block</span>
+                </button>
+            </article>
+        </div>
+        <!-- Floating Action Button Contextual -->
+        <button
+            class="fixed bottom-24 right-6 w-14 h-14 rounded-full custom-gradient-cta text-on-primary shadow-2xl flex items-center justify-center z-40 active:scale-95 transition-transform">
+            <span class="material-symbols-outlined" data-icon="barcode_scanner">barcode_scanner</span>
+        </button>
+    </main>
+    <!-- Bottom Navigation Bar (Updated) -->
+    <nav
+        class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-3 bg-[#ffffff] dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800 shadow-[0_-4px_24px_rgba(7,30,39,0.06)] z-50">
+        <a class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 px-4 py-1 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-90 transition-transform duration-200"
+            href="#">
+            <span class="material-symbols-outlined" data-icon="savings">savings</span>
+            <span class="font-['Inter'] text-[11px] font-medium">Savings</span>
+        </a>
+        <a class="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400 px-4 py-1 hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-90 transition-transform duration-200"
+            href="#">
+            <span class="material-symbols-outlined" data-icon="barcode_scanner">barcode_scanner</span>
+            <span class="font-['Inter'] text-[11px] font-medium">Scan</span>
+        </a>
+        <a class="flex flex-col items-center justify-center bg-[#a3f69c] dark:bg-green-900/40 text-[#00450d] dark:text-green-200 rounded-xl px-4 py-1 active:scale-90 transition-transform duration-200"
+            href="#">
+            <span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
+            <span class="font-['Inter'] text-[11px] font-medium">List</span>
+        </a>
+    </nav>
+</body>
+
+</html>

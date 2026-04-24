@@ -140,8 +140,7 @@ export function ProductPriceCard({
         onClose={() => setShowModal(false)}
         productId={productId}
         productName={productName}
-        storePrices={storePrices}
-        currentStore={currentStore}
+        currentStoreName={currentStore}
         currentPrice={isOnSale && salePrice ? salePrice : currentPrice}
       />
     </>

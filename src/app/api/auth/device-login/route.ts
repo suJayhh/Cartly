@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createToken } from '@/lib/auth';
-import { localDb } from '@/db/index';
+import { db } from '@/db/index';
 import { users } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Find user by deviceId
-    let user = await localDb
+    let user = await db
       .select()
       .from(users)
       .where(eq(users.deviceId, deviceId))
@@ -28,13 +28,13 @@ export async function POST(request: NextRequest) {
       const id = randomUUID();
       const now = new Date();
       
-      await localDb.insert(users).values({
+      await db.insert(users).values({
         id,
         deviceId,
         createdAt: now
       });
       
-      user = { id, deviceId, primaryStoreId: null, homeLocation: null, createdAt: now };
+      user = { id, deviceId, homeLocation: null, createdAt: now };
     }
 
     // Generate JWT with user id

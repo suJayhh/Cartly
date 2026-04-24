@@ -5,7 +5,7 @@
  */
 
 import * as fuzzball from 'fuzzball';
-import { localDb } from '@/db/index';
+import { db } from '@/db/index';
 import { products } from '@/db/schema';
 import { fuzzyMatchCache, getMatchCacheKey } from './cache';
 
@@ -77,7 +77,7 @@ export async function fuzzySearchProducts(
   limit: number = 10
 ): Promise<{ id: string; name: string; brand: string; score: number }[]> {
   // Get all products
-  const allProducts = await localDb.select({
+  const allProducts = await db.select({
     id: products.id,
     name: products.normalizedName,
     brand: products.brand,

@@ -1,37 +1,39 @@
-import { SignJWT, jwtVerify } from 'jose';
-import { cookies } from 'next/headers';
+import { SignJWT, jwtVerify } from "jose";
+import { cookies } from "next/headers";
 
-// Generate a secret from env
-const getSecret = () => {
-  const secret = process.env.JWT_SECRET || 'cartly-dev-secret-change-in-production';
-  return new TextEncoder().encode(secret);
-};
+const secret = process.env.JWT_SECRET;
+if (!secret) {
+  throw new Error("JWT_SECRET environment variable is not set");
+}
+const key = new TextEncoder().encode(secret);
 
-// Create JWT token
-export async function createToken(payload: { userId: string; deviceId: string }): Promise<string> {
-  return new SignJWT(payload)
-    .setProtectedHeader({ alg: 'HS256' })
-    .setIssuedAt()
-    .setExpirationTime('30d')
-    .sign(getSecret());
+export interface SessionPayload {
+  userId: string;
+  [key: string]: unknown;
 }
 
-// Verify JWT token
-export async function verifyToken(token: string): Promise<{ userId: string; deviceId: string } | null> {
+export async function encrypt(payload: SessionPayload) {
+  return await new SignJWT(payload)
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("2h")
+    .sign(key);
+}
+
+export async function decrypt(input: string): Promise<SessionPayload> {
+  const { payload } = await jwtVerify(input, key, {
+    algorithms: ["HS256"],
+  });
+  return payload;
+}
+
+export const createToken = encrypt;
+export async function getSession() {
+  const session = (await cookies()).get("session")?.value;
+  if (!session) return null;
   try {
-    const { payload } = await jwtVerify(token, getSecret());
-    return payload as { userId: string; deviceId: string };
-  } catch {
+    return await decrypt(session);
+  } catch (err) {
     return null;
   }
-}
-
-// Get current user from request cookies
-export async function getCurrentUser() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('auth_token')?.value;
-  
-  if (!token) return null;
-  
-  return verifyToken(token);
 }

@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { eq } from "drizzle-orm";
-import * as schema from "../src/lib/db/schema";
+import * as schema from "../src/db/schema";
 import path from "path";
 import fs from "fs";
 import { createHash } from "crypto";
@@ -27,11 +27,12 @@ interface FlyerItem {
 interface StoreConfig {
   id: string;
   name: string;
-  chainBrand: string;
-  address: string;
-  postalCode: string;
-  latitude: number;
-  longitude: number;
+  slug: string;
+  logoUrl: string | null;
+  flyerUrl: string | null;
+  lat: number | null;
+  lng: number | null;
+  postalCode: string | null;
 }
 
 const STORES: StoreConfig[] = [
@@ -39,67 +40,74 @@ const STORES: StoreConfig[] = [
   {
     id: "walmart-001",
     name: "Walmart",
-    chainBrand: "Walmart",
-    address: "Various locations",
-    postalCode: "",
-    latitude: 43.6532,
-    longitude: -79.3832,
+    slug: "walmart",
+    logoUrl: null,
+    flyerUrl: null,
+    lat: 43.6532,
+    lng: -79.3832,
+    postalCode: null,
   },
   // No Frills stores
   {
     id: "nofrills-queenwest",
     name: "No Frills - Queen West",
-    chainBrand: "No Frills",
-    address: "123 Queen Street West",
+    slug: "nofrills-queen-west",
+    logoUrl: null,
+    flyerUrl: null,
+    lat: 43.6495,
+    lng: -79.3942,
     postalCode: "M6H 1L9",
-    latitude: 43.6495,
-    longitude: -79.3942,
   },
   {
     id: "nofrills-leslieville",
     name: "No Frills - Leslieville",
-    chainBrand: "No Frills",
-    address: "456 Queen Street East",
+    slug: "nofrills-leslieville",
+    logoUrl: null,
+    flyerUrl: null,
+    lat: 43.6617,
+    lng: -79.3406,
     postalCode: "M4M 2S5",
-    latitude: 43.6617,
-    longitude: -79.3406,
   },
   {
     id: "nofrills-parkdale",
     name: "No Frills - Parkdale",
-    chainBrand: "No Frills",
-    address: "789 Queen Street West",
+    slug: "nofrills-parkdale",
+    logoUrl: null,
+    flyerUrl: null,
+    lat: 43.6407,
+    lng: -79.4302,
     postalCode: "M6R 1J3",
-    latitude: 43.6407,
-    longitude: -79.4302,
   },
   // Loblaws stores
   {
     id: "loblaws-queenossington",
     name: "Loblaws - Queen & Ossington",
-    chainBrand: "Loblaws",
-    address: "123 Queen Street West",
+    slug: "loblaws-queen-ossington",
+    logoUrl: null,
+    flyerUrl: null,
+    lat: 43.6501,
+    lng: -79.4191,
     postalCode: "M6H 2H8",
-    latitude: 43.6501,
-    longitude: -79.4191,
   },
   {
     id: "loblaws-collegepark",
     name: "Loblaws - College Park",
-    chainBrand: "Loblaws",
-    address: "456 College Street",
+    slug: "loblaws-college-park",
+    logoUrl: null,
+    flyerUrl: null,
+    lat: 43.6615,
+    lng: -79.3837,
     postalCode: "M5G 1R5",
-    latitude: 43.6615,
-    longitude: -79.3837,
   },
   {
     id: "loblaws-libertyvillage",
     name: "Loblaws - Liberty Village",
-    chainBrand: "Loblaws",
-    address: "789 Liberty Street",
+    slug: "loblaws-liberty-village",
+    logoUrl: null,
+    flyerUrl: null,
+    lat: 43.6445,
+    lng: -79.4188,
     postalCode: "M6K 3C1",
-    latitude: 43.6445,
-    longitude: -79.4188,
   },
 ];
 
@@ -163,6 +171,7 @@ async function seed() {
   // Connect to database
   const sqlite = new Database(dbPath);
   const db = drizzle(sqlite, { schema });
+  const now = new Date();
 
   // 1. Insert all stores
   console.log("📍 Setting up stores...");
@@ -175,11 +184,13 @@ async function seed() {
       await db.insert(schema.stores).values({
         id: store.id,
         name: store.name,
-        chainBrand: store.chainBrand,
-        address: store.address,
+        slug: store.slug,
+        logoUrl: store.logoUrl,
+        flyerUrl: store.flyerUrl,
+        lat: store.lat,
+        lng: store.lng,
         postalCode: store.postalCode,
-        latitude: store.latitude,
-        longitude: store.longitude,
+        createdAt: now,
       });
       console.log(`  ✅ Inserted store: ${store.name}`);
     } else {
@@ -193,11 +204,10 @@ async function seed() {
   interface ProductInfo {
     canonicalId: string;
     name: string;
+    normalizedName: string;
     brand: string | null;
-    category: string | null;
-    standardUnit: string | null;
-    imageUrl: string | null;
-    upc: string | null;
+    standardUnit: string;
+    upc: string;
   }
   
   const productMap = new Map<string, ProductInfo>();
@@ -208,14 +218,14 @@ async function seed() {
       const canonicalId = getCanonicalProductId(item.upc, item.name);
       
       if (!productMap.has(canonicalId)) {
+        const upc = item.upc?.trim() || `unknown-${canonicalId}`;
         productMap.set(canonicalId, {
           canonicalId,
           name: item.name,
+          normalizedName: item.name.toLowerCase().replace(/[^a-z0-9]/g, ''),
           brand: item.brand || null,
-          category: item.category || null,
-          standardUnit: item.standard_unit || null,
-          imageUrl: item.image_url || null,
-          upc: item.upc || null,
+          standardUnit: item.standard_unit || "each",
+          upc,
         });
       }
     }
@@ -227,11 +237,10 @@ async function seed() {
   const productsToInsert = Array.from(productMap.values()).map(p => ({
     id: p.canonicalId,
     upc: p.upc,
-    name: p.name,
+    normalizedName: p.normalizedName,
     brand: p.brand,
-    category: p.category,
     standardUnit: p.standardUnit,
-    imageUrl: p.imageUrl,
+    createdAt: now,
   }));
 
   if (productsToInsert.length > 0) {
@@ -272,8 +281,9 @@ async function seed() {
         productId: canonicalId,
         storeId: storeId,
         price: item.price,
-        isOnSale: item.multi_buy !== null,
-        validTo: new Date(item.valid_to),
+        rawName: item.name,
+        validUntil: item.valid_to ? new Date(item.valid_to) : null,
+        updatedAt: now,
       }).onConflictDoNothing();
       
       totalPricing++;
@@ -303,33 +313,33 @@ async function seed() {
   
   const allProducts = await db.query.products.findMany();
   const allPricing = await db.query.pricing.findMany();
+  const allStores = await db.query.stores.findMany();
   
-  // Group products by UPC for comparison
-  const productsByUpc = new Map<string, typeof allProducts>();
-  for (const product of allProducts) {
-    if (product.upc) {
-      if (!productsByUpc.has(product.upc)) {
-        productsByUpc.set(product.upc, []);
-      }
-      productsByUpc.get(product.upc)!.push(product);
+  // Group pricing by product to find items available at multiple stores
+  const pricingByProduct = new Map<string, typeof allPricing>();
+  for (const p of allPricing) {
+    if (!pricingByProduct.has(p.productId)) {
+      pricingByProduct.set(p.productId, []);
     }
+    pricingByProduct.get(p.productId)!.push(p);
   }
 
   // Show 5 sample products that exist in multiple stores
   let shown = 0;
-  for (const [upc, products] of productsByUpc) {
+  for (const [productId, pricings] of pricingByProduct) {
     if (shown >= 5) break;
-    if (products.length < 2) continue;
+    if (pricings.length < 2) continue;
     
-    const firstProduct = products[0];
-    console.log(`\n   "${firstProduct.name}"`);
-    console.log(`   UPC: ${upc}`);
+    const product = allProducts.find(p => p.id === productId);
+    if (!product) continue;
+
+    console.log(`\n   "${product.normalizedName}"`);
+    if (product.upc) console.log(`   UPC: ${product.upc}`);
     
-    for (const product of products) {
-      const pricing = allPricing.find(p => p.productId === product.id);
-      const store = STORES.find(s => s.id === pricing?.storeId);
-      if (pricing && store) {
-        console.log(`     ${store.chainBrand}: $${pricing.price.toFixed(2)}`);
+    for (const pricing of pricings) {
+      const store = allStores.find(s => s.id === pricing.storeId);
+      if (store) {
+        console.log(`     ${store.name}: $${pricing.price.toFixed(2)}`);
       }
     }
     shown++;

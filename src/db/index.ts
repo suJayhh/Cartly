@@ -11,7 +11,7 @@ import * as schema from "./schema";
 const sqlite = new Database("./local.db");
 
 // Create drizzle instance with schema
-export const localDb = drizzle(sqlite, { schema });
+export const db = drizzle(sqlite, { schema });
 
 // Export schema tables for use throughout the app
 export { schema };

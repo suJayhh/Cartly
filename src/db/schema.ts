@@ -1,6 +1,13 @@
 /**
  * Drizzle ORM schema for Cartly grocery app
  * Defines tables for stores, products, pricing, and scan functionality
+ * 
+ * Updated: Milestone A1 - Schema Expansion
+ * - Removed primaryStoreId from users (per price-matching philosophy: no fixed store)
+ * - Added flyerUrl to stores (weekly flyer link for cashier proof)
+ * - Added flyerProofUrl, unitSize, unitPrice, validUntil to pricing
+ * - Added homeStorePrice, bestStoreId, bestPrice, savings to scan_items
+ * - Added usersRelations (was missing)
  */
 
 import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
@@ -13,7 +20,6 @@ import { relations } from "drizzle-orm";
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
   deviceId: text("device_id").notNull().unique(),
-  primaryStoreId: integer("primary_store_id"),
   homeLocation: text("home_location"),
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(() => new Date()),
 });
@@ -27,6 +33,7 @@ export const stores = sqliteTable("stores", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   logoUrl: text("logo_url"),
+  flyerUrl: text("flyer_url"),
   createdAt: integer("created_at").notNull().$defaultFn(() => Math.floor(Date.now() / 1000)),
 });
 
@@ -53,6 +60,10 @@ export const pricing = sqliteTable("pricing", {
   storeId: integer("store_id").notNull().references(() => stores.id, { onDelete: "cascade" }),
   price: real("price").notNull(),
   rawName: text("raw_name").notNull(),
+  unitSize: text("unit_size"),
+  unitPrice: real("unit_price"),
+  flyerProofUrl: text("flyer_proof_url"),
+  validUntil: integer("valid_until"),
   updatedAt: integer("updated_at").notNull().$defaultFn(() => Math.floor(Date.now() / 1000)),
 });
 
@@ -62,7 +73,7 @@ export const pricing = sqliteTable("pricing", {
 
 export const scanHistory = sqliteTable("scan_history", {
   id: integer("id").primaryKey({ autoIncrement: true }),
-  userId: text("user_id").notNull(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   storeId: integer("store_id").references(() => stores.id, { onDelete: "set null" }),
   scannedAt: integer("scanned_at").notNull().$defaultFn(() => Math.floor(Date.now() / 1000)),
 });
@@ -76,15 +87,24 @@ export const scanItems = sqliteTable("scan_items", {
   scanId: integer("scan_id").notNull().references(() => scanHistory.id, { onDelete: "cascade" }),
   productId: integer("product_id").notNull().references(() => products.id, { onDelete: "cascade" }),
   priceFound: real("price_found"),
+  homeStorePrice: real("home_store_price"),
+  bestStoreId: integer("best_store_id").references(() => stores.id, { onDelete: "set null" }),
+  bestPrice: real("best_price"),
+  savings: real("savings"),
 });
 
 // ============================================================================
 // RELATIONS
 // ============================================================================
 
+export const usersRelations = relations(users, ({ many }) => ({
+  scanHistory: many(scanHistory),
+}));
+
 export const storesRelations = relations(stores, ({ many }) => ({
   pricing: many(pricing),
   scanHistory: many(scanHistory),
+  bestScanItems: many(scanItems),
 }));
 
 export const productsRelations = relations(products, ({ many }) => ({
@@ -104,6 +124,10 @@ export const pricingRelations = relations(pricing, ({ one }) => ({
 }));
 
 export const scanHistoryRelations = relations(scanHistory, ({ one, many }) => ({
+  user: one(users, {
+    fields: [scanHistory.userId],
+    references: [users.id],
+  }),
   store: one(stores, {
     fields: [scanHistory.storeId],
     references: [stores.id],
@@ -119,6 +143,10 @@ export const scanItemsRelations = relations(scanItems, ({ one }) => ({
   product: one(products, {
     fields: [scanItems.productId],
     references: [products.id],
+  }),
+  bestStore: one(stores, {
+    fields: [scanItems.bestStoreId],
+    references: [stores.id],
   }),
 }));
 

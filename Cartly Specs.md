@@ -1,4 +1,5 @@
 # Cartly: Backend & Database Technical Specification
+[[README]] | [[ROADMAP]] | [[PROJECT_SNAPSHOT]] | [[PROJECT_COMPLETION_SUMMARY]] | [[change]]
 
 ## 1. System Overview
 Cartly is a grocery shopping aid that utilizes computer vision to identify items in a grocery cart and provides real-time price matching against Canadian competitors.

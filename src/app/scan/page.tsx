@@ -1,24 +1,50 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Camera, Loader2 } from 'lucide-react';
+import { Camera, Loader2, X, ArrowRight, RefreshCw } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import { useStore } from '@/store/useStore';
 import { matchItems, loadProducts, matchToShoppingListItem, ProductItem } from '@/lib/clientMatching';
+import { extractJsonArray } from '@/lib/geminiParsing';
+import type { UnmatchedItem } from '@/lib/types';
 
-// Type for Gemini response
-interface GeminiResponse {
-  items: Array<{ name: string }>;
+// Gemini debug info shown to user after each scan
+interface GeminiDebugInfo {
+  success: boolean;
+  rawText: string;
+  parsedItems: string[];
+  parseError: string | null;
+  httpStatus: number | null;
+  itemCount: number;
 }
+
+// Full Canadian grocery system prompt from spec (Cartly Specs.md §6.3)
+const GEMINI_SYSTEM_PROMPT = `You are a grocery item identifier for a Canadian grocery shopping app.
+
+Rules — follow every one exactly:
+1. Respond ONLY with a JSON array of item names. No greetings, explanations, apologies, caveats, or any other text.
+2. Use the most common, everyday Canadian English name for each item (e.g. "apples" not "Malus domestica", "milk" not "dairy beverage").
+3. For fresh produce and unpackaged goods: list only the generic item name. Do NOT include brand, cultivar, species, or variety (e.g. "apples" not "Gala apples", "bananas" not "Cavendish bananas", "tomatoes" not "Roma tomatoes").
+4. For packaged / branded convenience items (chips, drinks, cereal, etc.): include the brand AND flavour/variant when visible (e.g. "Lay's Ketchup Chips", "Old Dutch Salt & Vinegar Chips", "Coca-Cola Zero Sugar 355 mL").
+5. If a quantity is clearly visible (e.g. a bag labelled "5 lb"), append it to the name (e.g. "apples 5 lb bag").
+6. This is a Canadian-only product. Use Canadian brand names and spellings (e.g. "President's Choice", "No Name", "flavour" not "flavor").
+7. If you cannot identify an item with reasonable confidence, omit it entirely — do NOT guess.
+8. Return an empty array [] if no grocery items are detected.`;
 
 export default function ScanPage() {
   const router = useRouter();
-  const { addScan, addToList } = useStore();
+  const { addScan, addToList, addUnmatchedItem } = useStore();
 
   const [isClient, setIsClient] = useState(false);
   const [cameraState, setCameraState] = useState<'idle' | 'starting' | 'active' | 'analyzing' | 'error'>('idle');
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [products, setProducts] = useState<ProductItem[] | null>(null);
+
+  // Gemini debug state
+  const [geminiDebug, setGeminiDebug] = useState<GeminiDebugInfo | null>(null);
+
+  // Auto-dismiss timer
+  const autoDismissRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -29,7 +55,10 @@ export default function ScanPage() {
     setIsClient(true);
     startCamera();
     loadProductData();
-    return () => stopCamera();
+    return () => {
+      stopCamera();
+      if (autoDismissRef.current) clearTimeout(autoDismissRef.current);
+    };
   }, []);
 
   const loadProductData = async () => {
@@ -104,86 +133,73 @@ export default function ScanPage() {
     await processImage(imageData);
   };
 
-  // Helper to safely extract JSON from AI responses (handles markdown code blocks)
-  const extractJsonArray = (text: string): string[] => {
-    let cleaned = text.trim();
-    // Remove markdown code blocks
-    if (cleaned.startsWith('```')) {
-      cleaned = cleaned.replace(/^```(?:json)?\n?/i, '').replace(/\n?```$/, '');
-    }
-    try {
-      const parsed = JSON.parse(cleaned);
-      if (Array.isArray(parsed)) return parsed;
-      if (parsed.items && Array.isArray(parsed.items)) return parsed.items.map((i: Record<string, string>) => i.name || (i as unknown as string));
-      if (parsed.products && Array.isArray(parsed.products)) return parsed.products.map((i: Record<string, string>) => i.name || (i as unknown as string));
-      if (parsed.groceries && Array.isArray(parsed.groceries)) return parsed.groceries.map((i: Record<string, string>) => i.name || (i as unknown as string));
-    } catch (e) {
-      console.error('[Gemini] JSON parse failed:', cleaned.slice(0, 200));
-    }
-    return [];
-  };
-
-  const analyzeWithGemini = async (imageBase64: string): Promise<string[]> => {
+  const analyzeWithGemini = async (imageBase64: string): Promise<{ items: string[]; rawText: string; status: number; parseSuccess: boolean; parseError?: string }> => {
     const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
     if (!apiKey) {
       console.error('[Gemini] Missing API key');
-      return [];
+      return { items: [], rawText: '', status: 0, parseSuccess: false, parseError: 'API key not configured' };
     }
 
-    const model = 'gemini-2.0-flash-lite';
+    const model = 'gemini-flash-lite-latest';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
     const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '');
 
-    const prompt = `You are a grocery price comparison assistant. Look at this image of grocery items.
-
-CRITICAL: Your response MUST be ONLY a raw JSON array of item names. Nothing else.
-
-Example valid responses:
-- ["Milk 2%", "Bread Whole Wheat", "Eggs Large"]
-- ["Banana", "Apple Gala", "Orange"]
-
-Return ONLY the JSON array, no markdown formatting, no explanation, no code blocks.`;
+    console.log('[Gemini] Sending image to API...');
 
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        system_instruction: {
+          parts: [{ text: GEMINI_SYSTEM_PROMPT }]
+        },
         contents: [{
+          role: 'user',
           parts: [{
-            inlineData: { data: base64Data, mimeType: 'image/jpeg' }
+            inline_data: {
+              mime_type: 'image/jpeg',
+              data: base64Data
+            }
           }, {
-            text: prompt
+            text: 'Identify every grocery item in this photo.'
           }]
         }],
-        generationConfig: {
-          responseMimeType: 'application/json',
+        generation_config: {
           temperature: 0.1,
+          max_output_tokens: 1024,
+          response_mime_type: 'application/json'
         }
       })
     });
 
+    console.log('[Gemini] Response status:', response.status);
+
     if (!response.ok) {
-      const error = await response.text();
-      console.error('[Gemini] API error:', response.status, error);
-      return [];
+      const errorBody = await response.text();
+      console.error('[Gemini] API error:', response.status, errorBody);
+      return { items: [], rawText: `[HTTP ${response.status}] ${errorBody}`, status: response.status, parseSuccess: false, parseError: `API error: ${response.status}` };
     }
 
     const data = await response.json();
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
-    // Log raw response for debugging
-    console.log('[Gemini Raw Response]:', rawText);
+    console.log('[Gemini] Raw response text:', rawText);
 
     if (!rawText) {
       console.error('[Gemini] No text in response');
-      return [];
+      return { items: [], rawText: '', status: response.status, parseSuccess: false, parseError: 'No text returned from API' };
     }
 
-    const items = extractJsonArray(rawText);
-    console.log('[Gemini Parsed Items]:', items);
+    // Use the extracted parsing utility
+    const parseResult = extractJsonArray(rawText, true);
+    console.log('[Gemini] Parsed items:', parseResult.items);
 
-    return items;
+    if (!parseResult.success) {
+      console.error('[Gemini] Parse error:', parseResult.error);
+    }
+
+    return { items: parseResult.items, rawText, status: response.status, parseSuccess: parseResult.success, parseError: parseResult.error };
   };
 
   const processImage = async (dataUri: string) => {
@@ -191,26 +207,48 @@ Return ONLY the JSON array, no markdown formatting, no explanation, no code bloc
 
     try {
       // Step 1: Analyze image with Gemini
-      const itemNames = await analyzeWithGemini(dataUri);
+      const geminiResult = await analyzeWithGemini(dataUri);
 
-      if (itemNames.length === 0 || !products) {
+      // Populate debug info for user visibility
+      const debugInfo: GeminiDebugInfo = {
+        success: geminiResult.parseSuccess && geminiResult.items.length > 0,
+        rawText: geminiResult.rawText,
+        parsedItems: geminiResult.items,
+        parseError: geminiResult.parseError || null,
+        httpStatus: geminiResult.status,
+        itemCount: geminiResult.items.length,
+      };
+      setGeminiDebug(debugInfo);
+
+      if (geminiResult.items.length === 0 || !products) {
         addScan({
           imageUrl: dataUri,
           itemCount: 0,
           savings: 0,
         });
-        router.push('/list');
+        // Show debug panel even for empty results — don't auto-redirect
         return;
       }
 
       // Step 2: Match items against product database
-      const { results, totalSavings, matchCount } = matchItems(itemNames, products);
+      const { results, totalSavings, matchCount } = matchItems(geminiResult.items, products);
 
-      // Add matched items to the shopping list
+      // Step 3: Add ALL items — matched AND unmatched
       for (const result of results) {
-        const listItem = matchToShoppingListItem(result);
-        if (listItem) {
-          addToList(listItem);
+        if (result.matched) {
+          const listItem = matchToShoppingListItem(result);
+          if (listItem) {
+            addToList(listItem);
+          }
+        } else {
+          // Track unmatched items for display on list page
+          const unmatchedItem: UnmatchedItem = {
+            id: `unmatched-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            originalName: result.originalItem,
+            scanImageUrl: dataUri,
+            addedAt: new Date(),
+          };
+          addUnmatchedItem(unmatchedItem);
         }
       }
 
@@ -219,12 +257,17 @@ Return ONLY the JSON array, no markdown formatting, no explanation, no code bloc
         itemCount: matchCount,
         savings: totalSavings,
       });
-
-      router.push('/list');
     } catch (error) {
       console.error('Scan error:', error);
+      setGeminiDebug({
+        success: false,
+        rawText: '',
+        parsedItems: [],
+        parseError: String(error),
+        httpStatus: null,
+        itemCount: 0,
+      });
       setCapturedImage(null);
-      startCamera();
     }
   };
 
@@ -243,6 +286,34 @@ Return ONLY the JSON array, no markdown formatting, no explanation, no code bloc
       reader.readAsDataURL(file);
     }
   };
+
+  const handleDismissDebug = () => {
+    if (autoDismissRef.current) clearTimeout(autoDismissRef.current);
+    setGeminiDebug(null);
+  };
+
+  const handleContinueToList = () => {
+    handleDismissDebug();
+    router.push('/list');
+  };
+
+  const handleTryAgain = () => {
+    handleDismissDebug();
+    setCapturedImage(null);
+    startCamera();
+  };
+
+  // Auto-dismiss after 8 seconds if successful
+  useEffect(() => {
+    if (geminiDebug && geminiDebug.success) {
+      autoDismissRef.current = setTimeout(() => {
+        router.push('/list');
+      }, 8000);
+    }
+    return () => {
+      if (autoDismissRef.current) clearTimeout(autoDismissRef.current);
+    };
+  }, [geminiDebug, router]);
 
   if (!isClient) return null;
 
@@ -333,8 +404,101 @@ Return ONLY the JSON array, no markdown formatting, no explanation, no code bloc
           </div>
         )}
 
-        {/* Capture Button */}
-        {cameraState !== 'analyzing' && (
+        {/* Gemini Debug Panel */}
+        {geminiDebug && (
+          <div className="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col">
+            {/* Panel header */}
+            <div className="bg-gray-900/90 border-b border-white/10 px-4 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                {geminiDebug.success ? (
+                  <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+                    <span className="text-green-400 text-lg">✓</span>
+                  </div>
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center">
+                    <span className="text-red-400 text-lg">✗</span>
+                  </div>
+                )}
+                <div>
+                  <h3 className="font-semibold text-sm">
+                    {geminiDebug.success ? 'Gemini Results' : 'Gemini Error'}
+                  </h3>
+                  <p className="text-xs text-white/50">
+                    {geminiDebug.httpStatus && <span>HTTP {geminiDebug.httpStatus}</span>}
+                    {geminiDebug.httpStatus && geminiDebug.itemCount !== undefined && ' • '}
+                    {geminiDebug.itemCount} item{geminiDebug.itemCount !== 1 ? 's' : ''} detected
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={handleDismissDebug}
+                className="p-1.5 rounded-full hover:bg-white/10 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Scrollable content */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {/* Thumbnails */}
+              {capturedImage && (
+                <img src={capturedImage} alt="Scanned" className="w-20 h-20 rounded-lg object-cover border border-white/10" />
+              )}
+
+              {/* Raw Gemini Response */}
+              <div>
+                <h4 className="text-xs font-semibold text-white/60 uppercase tracking-wider mb-2">Raw Gemini Output</h4>
+                <pre className="bg-black/50 border border-white/10 rounded-lg p-3 text-xs text-green-400 font-mono overflow-x-auto whitespace-pre-wrap break-words max-h-40">
+                  {geminiDebug.rawText || '(empty response)'}
+                </pre>
+              </div>
+
+              {/* Parsed Items */}
+              {geminiDebug.parsedItems.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-semibold text-white/60 uppercase tracking-wider mb-2">Parsed Items ({geminiDebug.parsedItems.length})</h4>
+                  <ul className="space-y-1">
+                    {geminiDebug.parsedItems.map((item, idx) => (
+                      <li key={idx} className="flex items-center gap-2 text-sm">
+                        <span className="w-5 h-5 rounded-full bg-[#065f18]/40 flex items-center justify-center text-xs font-bold">{idx + 1}</span>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Error Message */}
+              {geminiDebug.parseError && !geminiDebug.success && (
+                <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3">
+                  <p className="text-red-400 text-sm">{geminiDebug.parseError}</p>
+                </div>
+              )}
+            </div>
+
+            {/* Action buttons */}
+            <div className="bg-gray-900/90 border-t border-white/10 px-4 py-3 flex gap-3">
+              {geminiDebug.success && (
+                <button
+                  onClick={handleContinueToList}
+                  className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-[#00450d] to-[#065f18] text-white py-3 rounded-xl font-semibold active:scale-[0.98] transition-transform"
+                >
+                  Continue to List <ArrowRight className="w-4 h-4" />
+                </button>
+              )}
+              <button
+                onClick={handleTryAgain}
+                className={`${geminiDebug.success ? 'flex-1' : 'flex-1'} flex items-center justify-center gap-2 bg-white/10 text-white py-3 rounded-xl font-medium active:scale-[0.98] transition-colors hover:bg-white/20`}
+              >
+                <RefreshCw className="w-4 h-4" />
+                {geminiDebug.success ? 'Try Again' : 'Retry Scan'}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Capture Button — hidden when debug panel is showing */}
+        {!geminiDebug && cameraState !== 'analyzing' && (
           <div className="absolute bottom-32 left-0 w-full z-20 flex flex-col items-center gap-6">
             <div className="relative group">
               <div className="absolute inset-0 bg-[#00450d]/40 rounded-full blur-2xl scale-125 transition-transform"></div>

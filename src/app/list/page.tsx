@@ -2,13 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, AlertCircle } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import { EmptyState } from '@/components/EmptyState';
 import { useStore } from '@/store/useStore';
 
 export default function ListPage() {
-  const { shoppingList, clearList, selectedStore } = useStore();
+  const { shoppingList, clearList, selectedStore, unmatchedItems, removeUnmatchedItem, clearUnmatchedItems } = useStore();
   const [showClearConfirm, setShowClearConfirm] = useState(false);
 
   // Calculate totals using ShoppingListItem fields
@@ -19,8 +19,11 @@ export default function ListPage() {
 
   const handleClearList = () => {
     clearList();
+    clearUnmatchedItems();
     setShowClearConfirm(false);
   };
+
+  const hasAnyItems = shoppingList.length > 0 || unmatchedItems.length > 0;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f3faff] pb-20 font-['Inter'] text-[#071e27]">
@@ -45,7 +48,7 @@ export default function ListPage() {
             Aisle Insight</h1>
         </div>
         <div className="flex items-center gap-2">
-          {shoppingList.length > 0 && (
+          {hasAnyItems && (
             <button
               onClick={() => setShowClearConfirm(true)}
               className="rounded-lg px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
@@ -62,26 +65,28 @@ export default function ListPage() {
       {/* Main Content */}
       <main className="max-w-2xl mx-auto px-4 pt-4 pb-32">
         {/* Summary Dashboard */}
-        <section className="mb-8 flex flex-col gap-4">
-          <div className="bg-white rounded-full p-6 shadow-[0_4px_24px_rgba(7,30,39,0.04)] relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-1 bg-[#005faf] h-full"></div>
-            <div className="flex flex-col gap-1">
-              <span className="font-['Inter'] text-xs text-slate-500 uppercase tracking-widest">Potential Savings</span>
-              <div className="flex items-baseline gap-2">
-                <span className="font-['Plus_Jakarta_Sans'] font-extrabold text-4xl text-[#00450d]">${totalSavings.toFixed(2)}</span>
-                <span className="font-['Inter'] text-[#005faf] text-sm font-semibold">{totalItems} Items</span>
+        {shoppingList.length > 0 && (
+          <section className="mb-8 flex flex-col gap-4">
+            <div className="bg-white rounded-full p-6 shadow-[0_4px_24px_rgba(7,30,39,0.04)] relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-1 bg-[#005faf] h-full"></div>
+              <div className="flex flex-col gap-1">
+                <span className="font-['Inter'] text-xs text-slate-500 uppercase tracking-widest">Potential Savings</span>
+                <div className="flex items-baseline gap-2">
+                  <span className="font-['Plus_Jakarta_Sans'] font-extrabold text-4xl text-[#00450d]">${totalSavings.toFixed(2)}</span>
+                  <span className="font-['Inter'] text-[#005faf] text-sm font-semibold">{totalItems} Items</span>
+                </div>
+              </div>
+              <div className="absolute -right-4 -bottom-4 opacity-5 pointer-events-none">
+                <span className="material-symbols-outlined text-9xl">savings</span>
               </div>
             </div>
-            <div className="absolute -right-4 -bottom-4 opacity-5 pointer-events-none">
-              <span className="material-symbols-outlined text-9xl">savings</span>
-            </div>
-          </div>
-          <p className="text-[#41493e] text-sm px-2">Showing comparison results for <span
-            className="font-bold">{selectedStore?.name || 'Loblaws Richmond Hill'}</span>.</p>
-        </section>
+            <p className="text-[#41493e] text-sm px-2">Showing comparison results for <span
+              className="font-bold">{selectedStore?.name || 'Loblaws Richmond Hill'}</span>.</p>
+          </section>
+        )}
 
         {/* Empty State */}
-        {shoppingList.length === 0 && (
+        {!hasAnyItems && (
           <div className="animate-fadeIn">
             <EmptyState
               icon={ClipboardList}
@@ -106,6 +111,7 @@ export default function ListPage() {
           </div>
         )}
 
+        {/* Matched Items */}
         {shoppingList.length > 0 && (
           <div className="space-y-4">
             {shoppingList.map((item) => {
@@ -170,6 +176,53 @@ export default function ListPage() {
           </div>
         )}
 
+        {/* Unmatched Items Section */}
+        {unmatchedItems.length > 0 && (
+          <div className="mt-8">
+            <div className="flex items-center justify-between mb-3 px-1">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-500" />
+                <h2 className="font-semibold text-sm text-gray-500 uppercase tracking-wider">
+                  Items Not Found in Database ({unmatchedItems.length})
+                </h2>
+              </div>
+              <button
+                onClick={clearUnmatchedItems}
+                className="text-xs text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                Clear all
+              </button>
+            </div>
+            <div className="space-y-2">
+              {unmatchedItems.map((item) => (
+                <article
+                  key={item.id}
+                  className="bg-white/60 rounded-full p-3 flex gap-3 items-center opacity-75"
+                >
+                  <div className="w-12 h-12 flex-shrink-0 rounded-xl bg-gray-100 flex items-center justify-center">
+                    <span className="material-symbols-outlined text-2xl text-gray-300">image</span>
+                  </div>
+                  <div className="flex-grow flex flex-col gap-0.5 min-w-0">
+                    <h3 className="font-medium text-gray-500 text-sm truncate italic">
+                      &quot;{item.originalName}&quot;
+                    </h3>
+                    <span className="text-[10px] text-gray-400">
+                      No matching product found in database
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => removeUnmatchedItem(item.id)}
+                    className="text-gray-300 hover:text-red-400 transition-colors"
+                    title="Remove item"
+                  >
+                    <span className="material-symbols-outlined text-lg">close</span>
+                  </button>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Floating Action Button */}
         <Link href="/scan"
           className="fixed bottom-24 right-6 w-14 h-14 rounded-full bg-gradient-to-br from-[#00450d] to-[#065f18] text-white shadow-2xl flex items-center justify-center z-40 active:scale-95 transition-transform">
@@ -184,7 +237,7 @@ export default function ListPage() {
           <div className="fixed left-4 right-4 top-1/2 z-50 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-xl max-w-lg mx-auto">
             <h3 className="text-lg font-bold text-gray-900">Clear your list?</h3>
             <p className="mt-2 text-sm text-gray-500">
-              This will remove all {totalItems} items from your shopping list. This action cannot be undone.
+              This will remove all {totalItems} items and {unmatchedItems.length} unmatched items from your shopping list. This action cannot be undone.
             </p>
             <div className="mt-6 flex gap-3">
               <button

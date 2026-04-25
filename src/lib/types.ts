@@ -138,6 +138,15 @@ export interface ShoppingListItem {
   savings?: number;
   imageUrl?: string | null;
 }
+// --- Unmatched Item ------------------------------------------------------------
+
+export interface UnmatchedItem {
+  id: string;
+  originalName: string;
+  scanImageUrl?: string | null;
+  addedAt: Date;
+}
+
 
 // ─── Location ────────────────────────────────────────────────────────────────
 

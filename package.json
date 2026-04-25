@@ -10,7 +10,9 @@
     "cartly:dev": "next dev",
     "cartly:build": "next build",
     "cartly:start": "next start",
-    "cartly:setup": "chmod +x ./start-dev.sh && echo 'Setup complete. Run ./start-dev.sh to start the dev server.'"
+    "cartly:setup": "chmod +x ./start-dev.sh && echo 'Setup complete. Run ./start-dev.sh to start the dev server.'",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -36,6 +38,7 @@
     "eslint-config-next": "^15.5.15",
     "tailwindcss": "^4",
     "tsx": "^4.21.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.0.15"
   }
 }

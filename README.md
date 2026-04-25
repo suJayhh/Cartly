@@ -1,4 +1,5 @@
 # Cartly (PriceMatchr) - Grocery Price Comparison PWA
+[[ROADMAP]] | [[PROJECT_SNAPSHOT]] | [[PROJECT_COMPLETION_SUMMARY]] | [[change]] | [[Cartly Specs]]
 
 ## Project Overview
 Cartly (also known as PriceMatchr) is a progressive web application that allows users to compare grocery prices across different Canadian retailers (Walmart, Loblaws, No Frills) based on their location. The app features a camera scanning function to quickly identify and compare items in shopping carts against local pricing.

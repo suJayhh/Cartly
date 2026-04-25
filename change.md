@@ -1,7 +1,8 @@
 # Cartly PWA - Change Log
+[[README]] | [[ROADMAP]] | [[PROJECT_SNAPSHOT]] | [[PROJECT_COMPLETION_SUMMARY]] | [[Cartly Specs]]
 
 ## [2026-04-25] - Enhanced Matching & Unit Testing
-- **Gemini Model Upgrade**: Transitioned to `gemini-2.0-flash-lite` for the production vision pipeline to optimize for speed and cost while maintaining accuracy.
+- **Gemini Model Upgrade**: Transitioned to `gemini-flash-lite-latest` for the production vision pipeline to optimize for speed and cost while maintaining accuracy.
 - **Enhanced Normalization**: Implemented quantity/container regex filtering in `clientMatching.ts`. The system now strips phrasing like "bag of", "carton of", "bunch of", etc., to improve product matching reliability.
 - **Unit Testing Framework**: Established a new unit testing structure in `/Test Scan Output/`. Created `Expected Output.md` with "Gold Standard" results and specific success criteria (4/6 items correct threshold).
 - **Environment Configuration**: Configured `GEMINI_API_KEY` in `.env.local` for local development and testing of the vision pipeline.

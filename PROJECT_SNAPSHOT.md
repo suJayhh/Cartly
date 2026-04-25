@@ -1,4 +1,5 @@
 # Cartly (PriceMatchr) — Project Snapshot
+[[README]] | [[ROADMAP]] | [[PROJECT_COMPLETION_SUMMARY]] | [[change]] | [[Cartly Specs]]
 **Date**: April 25, 2026 | **Phase**: 3/6 (Advanced Matching)
 
 ---

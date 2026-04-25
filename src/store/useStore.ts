@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { ShoppingListItem } from '@/lib/types';
+import type { ShoppingListItem, UnmatchedItem } from '@/lib/types';
 
 export type StoreSelection = {
   id: string;
@@ -35,6 +35,12 @@ interface AppState {
   clearList: () => void;
   isInList: (productId: string) => boolean;
 
+  // Unmatched items (detected by Gemini but not found in database)
+  unmatchedItems: UnmatchedItem[];
+  addUnmatchedItem: (item: UnmatchedItem) => void;
+  clearUnmatchedItems: () => void;
+  removeUnmatchedItem: (id: string) => void;
+
   // Recent scans (history)
   recentScans: RecentScan[];
   addScan: (scan: Omit<RecentScan, 'id' | 'createdAt'>) => void;
@@ -65,6 +71,21 @@ export const useStore = create<AppState>()(
         })),
       clearList: () => set({ shoppingList: [] }),
       isInList: (productId) => get().shoppingList.some((p) => p.id === productId),
+
+      // Unmatched items
+      unmatchedItems: [],
+      addUnmatchedItem: (item) =>
+        set((state) => {
+          // Avoid duplicates by originalName
+          const exists = state.unmatchedItems.some((u) => u.originalName === item.originalName);
+          if (exists) return state;
+          return { unmatchedItems: [...state.unmatchedItems, item] };
+        }),
+      clearUnmatchedItems: () => set({ unmatchedItems: [] }),
+      removeUnmatchedItem: (id) =>
+        set((state) => ({
+          unmatchedItems: state.unmatchedItems.filter((u) => u.id !== id),
+        })),
 
       // Recent scans
       recentScans: [],

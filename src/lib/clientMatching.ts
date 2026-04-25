@@ -56,7 +56,7 @@ export function matchToShoppingListItem(match: MatchResult): ShoppingListItem | 
 /**
  * Normalize a string for comparison
  */
-function normalize(text: string): string {
+export function normalize(text: string): string {
   return text
     .toLowerCase()
     // Remove common container/quantity phrasing to improve matching accuracy
@@ -70,7 +70,7 @@ function normalize(text: string): string {
  * Check if a normalized query matches a normalized product name
  * Uses token-based matching for flexibility
  */
-function isMatch(query: string, productNormalizedName: string): boolean {
+export function isMatch(query: string, productNormalizedName: string): boolean {
   const q = normalize(query);
   const p = normalize(productNormalizedName);
   

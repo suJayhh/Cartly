@@ -1,6 +1,8 @@
 # Cartly Development Roadmap
+[[README]] | [[PROJECT_SNAPSHOT]] | [[PROJECT_COMPLETION_SUMMARY]] | [[change]] | [[Cartly Specs]] | [[test-scan-results/manual-log]]
 
-> **Status**: Core Implementation Active | Last Updated: 2026-04-25
+
+> **Status**: Core Implementation Active | Last Updated: 2026-04-25 (Scan Success)
 
 ---
 
@@ -73,6 +75,7 @@
 - [x] **Real Pricing Data** - 840+ records seeded from unified JSON
 - [ ] **Schema Alignment** - Seed script attempts to write to non-existent fields (`chainBrand`, `address`, `isOnSale`)
 - [ ] **Store Data Expansion** - 7 stores configured but database schema needs update to support full metadata
+- [ ] **Targeted Scraping** - Need to add Bob's Red Mill (Flour, Oats), Vital Farms (Eggs), and Fresh Produce (Oranges, Cilantro) to the database to support scan matching.
 
 ---
 
@@ -86,18 +89,28 @@
 - [x] **Step A3: Seed Consolidation**
 
 ### Milestone B: Core Price Matching Engine (IN PROGRESS)
-- [ ] **Step B1: Savings Calculation Utility**
-- [ ] **Step B2: Upgrade Pricing API**
+- [ ] **Step B1: Savings Calculation Utility** - Logic to find `lowest_away_price` vs `home_price`.
+- [ ] **Step B2: Upgrade Pricing API** - Return `flyer_proof_url` and calculated savings.
+- [ ] **Step B3: Best Price Logic** - UI highlighting for the lowest price store across scanned items.
+
 
 
 ### Milestone C: The Scan-to-Match Pipeline (DONE)
 - [x] **Step C1: Overhaul Scan API**
-- [x] **Step C2: Refine Gemini Parsing** - Upgraded to `gemini-2.0-flash-lite`
+- [x] **Step C2: Refine Gemini Parsing** - Upgraded to `gemini-flash-lite-latest`
+- [x] **Step C3: Unit Test Success (2026-04-25)** - Validated scan/analyze pipeline with 100% API success (HTTP 200).
+    - **Log**: [[test-scan-results/manual-log]]
+    - **Results**: Correctly extracted 6/6 items (Mangoes, Almond Flour, Oats, Eggs, Oranges, Cilantro).
+    - **Current Gap**: 5/6 items were "not found in database" due to missing scraped data.
+    - **Note**: Automatic price matching logic is still pending implementation.
 
 ### Milestone D: UI/UX Integration (PARTIAL)
 - [x] **Step D1: Scan Results UI** - Now displays real savings from matched items.
 - [ ] **Step D2: Flyer Proof Integration** - Add "View Flyer" button/modal to `ProductCard`.
 - [ ] **Step D3: Shopping List Sync** - Ensure list reflects "Home vs. Away" savings logic.
+- [ ] **Step D4: User Overrides** - Implement "Edit", "Add New", and "Delete" functionality for scanned items.
+- [ ] **Step D5: UX Polish** - Add scanning animations and improve empty states for "not found" items.
+
 
 ### Milestone E: Security & Auth Housekeeping
 - [ ] **Step E1: Fix Middleware** - Rewrite `src/middleware.ts` to use `jose` for full token verification.
@@ -138,12 +151,13 @@
 | 1 | Implementation (UI, API) | ✅ Complete |
 | 2 | Authentication & User Profiles | ⚠️ ~90% Complete |
 | 3 | Advanced Price Matching | ⚠️ Partial |
-| 4 | Data Expansion | ⚠️ Partial |
+| 4 | Data Expansion (Missing Essentials: Bob's Red Mill, Vital Farms) | ⚠️ Partial |
 | **Bridge** | **Strategic Completion** | 🔲 **NEXT** |
 | 5 | PWA Polish & Mobile | 🔲 Planned |
 | 6 | Production Deployment | 🔲 Planned |
 
 ---
 
-*Document Version: 2.0 (Updated with Investigation Findings)*
-*Last Updated: 2026-04-23*
+*Document Version: 2.1 (Merged Next Steps)*
+*Last Updated: 2026-04-25*
+

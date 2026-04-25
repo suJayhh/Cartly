@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, Loader2, X, ArrowRight, RefreshCw } from 'lucide-react';
 import Navigation from '@/components/Navigation';
+import { ScanningLoader } from '@/components/ScanningLoader';
 import { useStore } from '@/store/useStore';
 import { matchItems, loadProducts, matchToShoppingListItem, ProductItem } from '@/lib/clientMatching';
 import { extractJsonArray } from '@/lib/geminiParsing';
@@ -381,9 +382,8 @@ export default function ScanPage() {
 
         {/* Analyzing Overlay */}
         {cameraState === 'analyzing' && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm">
-            <Loader2 className="w-12 h-12 text-[#a3f69c] animate-spin mb-4" />
-            <p className="text-white font-medium text-lg tracking-wide">Analyzing your cart...</p>
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/60 backdrop-blur-md">
+            <ScanningLoader status="Analyzing your cart..." />
           </div>
         )}
 

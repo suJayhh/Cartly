@@ -16,6 +16,7 @@ export interface ProductItem {
   normalized_name: string;
   image_url?: string | null;
   valid_to?: string | null;
+  flyer_proof_url?: string | null;
 }
 
 export interface StorePrice {
@@ -52,6 +53,8 @@ export function matchToShoppingListItem(match: MatchResult): ShoppingListItem | 
     bestPrice: match.cheapestPrice ?? product.price,
     bestStore: match.cheapestStore ?? product.source_store,
     savings: match.savings ?? 0,
+    flyerProofUrl: product.flyer_proof_url || null,
+    flyerDeal: !!product.flyer_proof_url,
   };
 }
 

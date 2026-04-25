@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ClipboardList, AlertCircle } from 'lucide-react';
+import { ClipboardList, AlertCircle, Plus } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import { EmptyState } from '@/components/EmptyState';
 import { useStore } from '@/store/useStore';
+import { EditableShoppingListRow } from '@/components/EditableShoppingListRow';
+import { AddManualItemForm } from '@/components/AddManualItemForm';
 
 export default function ListPage() {
   const { shoppingList, clearList, selectedStore, unmatchedItems, removeUnmatchedItem, clearUnmatchedItems } = useStore();
@@ -91,90 +93,23 @@ export default function ListPage() {
             <EmptyState
               icon={ClipboardList}
               title="Your List is Empty"
-              description="Start by scanning your cart or adding products from the home page."
+              description="Start by scanning your cart or adding products manually."
+              action={{ label: 'Start Scanning', href: '/scan' }}
             />
-            <div className="mt-6 flex flex-col gap-3 px-4">
-              <Link
-                href="/scan"
-                className="flex items-center justify-center gap-2 rounded-xl bg-green-600 px-6 py-3 font-semibold text-white min-h-[48px] hover:bg-green-700 transition-colors"
-              >
-                <span className="material-symbols-outlined">barcode_scanner</span>
-                Scan Cart
-              </Link>
-              <Link
-                href="/"
-                className="flex items-center justify-center gap-2 rounded-xl border border-gray-300 px-6 py-3 font-medium text-gray-700 min-h-[48px] hover:bg-gray-50 transition-colors"
-              >
-                Browse Products
-              </Link>
-            </div>
           </div>
         )}
 
         {/* Matched Items */}
         {shoppingList.length > 0 && (
           <div className="space-y-4">
-            {shoppingList.map((item) => {
-              const hasSavings = (item.savings ?? 0) > 0 && item.bestPrice != null;
-              const bestStoreName = item.bestStore || 'Unknown';
-
-              return (
-                <article
-                  key={item.id}
-                  className={`bg-white rounded-full p-4 flex gap-4 items-center group transition-all duration-300 ${!hasSavings ? 'opacity-80 bg-[#e6f6ff]/50' : ''}`}>
-                  <div className="relative w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-[#e6f6ff] flex items-center justify-center">
-                    <span className="material-symbols-outlined text-4xl text-slate-300">image</span>
-                    {hasSavings && (
-                      <div className="absolute top-1 left-1">
-                        <span className="bg-[#a3f69c] text-[#002204] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-tight">Match</span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-grow flex flex-col gap-1 min-w-0">
-                    <h3 className="font-['Inter'] font-semibold text-[#071e27] text-base truncate">{item.name}</h3>
-                    {item.brand && (
-                      <span className="text-xs text-slate-400">{item.brand}</span>
-                    )}
-                    <div className="flex items-center gap-3">
-                      <div className="flex flex-col">
-                        <span className="font-['Inter'] text-[10px] text-slate-400">Current</span>
-                        <span className="font-['Inter'] text-sm font-medium">${item.price.toFixed(2)}</span>
-                      </div>
-                      <div className="h-6 w-px bg-[#c0c9bb] opacity-20"></div>
-                      <div className="flex flex-col">
-                        {hasSavings ? (
-                          <>
-                            <span className="font-['Inter'] text-[10px] text-[#005faf] font-bold truncate max-w-[120px]">{bestStoreName}</span>
-                            <span className="font-['Inter'] text-sm font-bold text-[#00450d]">${item.bestPrice!.toFixed(2)}</span>
-                          </>
-                        ) : (
-                          <>
-                            <span className="font-['Inter'] text-[10px] text-slate-400 italic">No matches</span>
-                            <span className="font-['Inter'] text-sm font-medium text-slate-400">—</span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                    {hasSavings && (
-                      <span className="bg-[#a3f69c] text-[#002204] text-[10px] font-bold px-2 py-0.5 rounded-full">
-                        Save ${(item.savings!).toFixed(2)}
-                      </span>
-                    )}
-                    <button
-                      onClick={() => useStore.getState().removeFromList(item.id)}
-                      className="text-slate-300 hover:text-red-400 transition-colors"
-                      title="Remove item"
-                    >
-                      <span className="material-symbols-outlined text-xl">close</span>
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
+            {shoppingList.map((item) => (
+              <EditableShoppingListRow key={item.id} item={item} />
+            ))}
           </div>
         )}
+
+        {/* Add Manual Item */}
+        <AddManualItemForm />
 
         {/* Unmatched Items Section */}
         {unmatchedItems.length > 0 && (

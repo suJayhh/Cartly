@@ -178,20 +178,34 @@ export interface CartlyStore {
     name: string | null;
   } | null;
   shoppingList: ShoppingListItem[];
+  unmatchedItems: { id: string; originalName: string; suggestedName: string | null }[];
   postalCode: string | null;
   location: Location | null;
   deviceId: string | null;
   scanHistory: { imageUrl: string; itemCount: number; savings: number; date: string }[];
   
+  // ---- Primary Actions ----
   setSelectedStore: (store: { id: string; name: string } | null) => void;
   addToShoppingList: (item: ShoppingListItem) => void;
   removeFromShoppingList: (productId: string) => void;
+  editShoppingListItem: (productId: string, updates: Partial<Omit<ShoppingListItem, 'id'>>) => void;
+  addManualItem: (name: string, price: number) => void;
   toggleItemChecked: (productId: string) => void;
   clearShoppingList: () => void;
   setPostalCode: (code: string | null) => void;
   setLocation: (location: Location | null) => void;
   addScan: (scan: { imageUrl: string; itemCount: number; savings: number }) => void;
+  addUnmatchedItem: (item: { originalName: string; suggestedName?: string }) => void;
+  removeUnmatchedItem: (id: string) => void;
+  clearUnmatchedItems: () => void;
   getDeviceId: () => string;
+
+  // ---- Convenience Aliases ----
+  addToList: (item: ShoppingListItem) => void;
+  removeFromList: (productId: string) => void;
+  isInList: (productId: string) => boolean;
+  clearList: () => void;
+  removeItem: (productId: string) => void;
 }
 
 // ─── API Response Wrappers ───────────────────────────────────────────────────

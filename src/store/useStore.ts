@@ -34,6 +34,8 @@ interface AppState {
   removeFromList: (productId: string) => void;
   clearList: () => void;
   isInList: (productId: string) => boolean;
+  editShoppingListItem: (productId: string, updates: Partial<Omit<ShoppingListItem, 'id'>>) => void;
+  addManualItem: (item: { name: string; price?: number; quantity?: number }) => void;
 
   // Unmatched items (detected by Gemini but not found in database)
   unmatchedItems: UnmatchedItem[];
@@ -71,6 +73,36 @@ export const useStore = create<AppState>()(
         })),
       clearList: () => set({ shoppingList: [] }),
       isInList: (productId) => get().shoppingList.some((p) => p.id === productId),
+
+      // Edit shopping list item
+      editShoppingListItem: (productId, updates) =>
+        set((state) => ({
+          shoppingList: state.shoppingList.map((item) =>
+            item.id === productId ? { ...item, ...updates } : item
+          ),
+        })),
+
+      // Add manual item (user-created item with just name/price/qty)
+      addManualItem: (itemData) =>
+        set((state) => {
+          const newItem: ShoppingListItem = {
+            id: `manual-${Date.now()}`,
+            name: itemData.name,
+            price: itemData.price ?? 0,
+            quantity: itemData.quantity ?? 1,
+            checked: false,
+            bestPrice: null,
+            bestStore: null,
+            savings: 0,
+            flyerProofUrl: null,
+          };
+          // Check for duplicate by name
+          const exists = state.shoppingList.some(
+            (p) => p.name.toLowerCase() === newItem.name.toLowerCase()
+          );
+          if (exists) return state;
+          return { shoppingList: [...state.shoppingList, newItem] };
+        }),
 
       // Unmatched items
       unmatchedItems: [],

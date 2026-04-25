@@ -2,7 +2,7 @@
  * Zustand store for Cartly PWA
  * Manages selected store, cart/shopping list, postal code, scan results, and device ID
  *
- * All IDs are numbers to match the Drizzle schema (integer PKs).
+ * All IDs are strings to match the Drizzle schema (varchar PKs).
  */
 
 import { create } from 'zustand';
@@ -30,6 +30,9 @@ export const useStore = create<CartlyStore>()(
 
       // Shopping List - array of items
       shoppingList: [],
+
+      // Unmatched Items - items that Gemini parsed but no DB match was found
+      unmatchedItems: [],
 
       // Postal Code - user's detected/entered postal code for store filtering
       postalCode: null,
@@ -71,12 +74,13 @@ export const useStore = create<CartlyStore>()(
         set({ selectedStore: null });
       },
 
+      // ---- Shopping List Core Actions ----
+
       /**
        * Add a product to the shopping list
        */
       addToShoppingList: (item: ShoppingListItem) => {
         const { shoppingList } = get();
-        // Prevent duplicates by checking if productId exists
         if (!shoppingList.some(existing => existing.id === item.id)) {
           set({ shoppingList: [...shoppingList, item] });
         }
@@ -88,6 +92,39 @@ export const useStore = create<CartlyStore>()(
       removeFromShoppingList: (productId: string) => {
         const { shoppingList } = get();
         set({ shoppingList: shoppingList.filter((item) => item.id !== productId) });
+      },
+
+      /**
+       * Edit / update fields of a shopping list item (D4 — User Overrides)
+       */
+      editShoppingListItem: (productId: string, updates: Partial<Omit<ShoppingListItem, 'id'>>) => {
+        const { shoppingList } = get();
+        set({
+          shoppingList: shoppingList.map((item) =>
+            item.id === productId
+              ? { ...item, ...updates }
+              : item
+          ),
+        });
+      },
+
+      /**
+       * Add a new manual item (no DB match) to shopping list (D4 — User Overrides)
+       */
+      addManualItem: (name: string, price: number) => {
+        const newItem: ShoppingListItem = {
+          id: `manual-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+          name,
+          price,
+          quantity: 1,
+          checked: false,
+          bestPrice: price,        // no cheaper alternative known
+          bestStore: null,
+          savings: 0,
+          isBestPrice: true,
+        };
+        const { shoppingList } = get();
+        set({ shoppingList: [...shoppingList, newItem] });
       },
 
       /**
@@ -109,6 +146,37 @@ export const useStore = create<CartlyStore>()(
         set({ shoppingList: [] });
       },
 
+      // ---- Convenience Aliases (used by components) ----
+
+      /** alias for addToShoppingList — used by ProductCard, scan/page */
+      addToList: (item: ShoppingListItem) => {
+        get().addToShoppingList(item);
+      },
+
+      /** alias for removeFromShoppingList — used by ProductCard, list/page */
+      removeFromList: (productId: string) => {
+        get().removeFromShoppingList(productId);
+      },
+
+      /** check if an item is already in the list — used by ProductCard */
+      isInList: (productId: string) => {
+        return get().shoppingList.some(item => item.id === productId);
+      },
+
+      /** alias for clearShoppingList — used by ShoppingListPanel, list/page */
+      clearList: () => {
+        get().clearShoppingList();
+        // Also clear unmatched items for a full reset
+        get().clearUnmatchedItems();
+      },
+
+      /** convenience name for removeFromShoppingList — used by ShoppingListPanel */
+      removeItem: (productId: string) => {
+        get().removeFromShoppingList(productId);
+      },
+
+      // ---- Postal Code / Location ----
+
       /**
        * Set the user's postal code for store filtering
        */
@@ -123,6 +191,35 @@ export const useStore = create<CartlyStore>()(
         set({ location });
       },
 
+      // ---- Unmatched Items ----
+
+      /** Add an item that couldn't be matched to the database */
+      addUnmatchedItem: (item: { originalName: string; suggestedName?: string }) => {
+        const { unmatchedItems } = get();
+        if (!unmatchedItems.some(existing => existing.originalName === item.originalName)) {
+          set({
+            unmatchedItems: [...unmatchedItems, {
+              id: `unmatched-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`,
+              originalName: item.originalName,
+              suggestedName: item.suggestedName ?? null,
+            }],
+          });
+        }
+      },
+
+      /** Remove a single unmatched item */
+      removeUnmatchedItem: (id: string) => {
+        const { unmatchedItems } = get();
+        set({ unmatchedItems: unmatchedItems.filter((item) => item.id !== id) });
+      },
+
+      /** Clear all unmatched items */
+      clearUnmatchedItems: () => {
+        set({ unmatchedItems: [] });
+      },
+
+      // ---- Device ID ----
+
       /**
        * Get or generate a unique device ID
        * ID is persisted to localStorage via Zustand persist middleware
@@ -134,20 +231,18 @@ export const useStore = create<CartlyStore>()(
           return deviceId;
         }
 
-        // Generate new device ID
         const newDeviceId = generateDeviceId();
         set({ deviceId: newDeviceId });
         return newDeviceId;
       },
     }),
     {
-      // Configure persistence
       name: 'cartly-storage',
       storage: createJSONStorage(() => localStorage),
 
-      // Only persist these fields
       partialize: (state) => ({
         shoppingList: state.shoppingList,
+        unmatchedItems: state.unmatchedItems,
         deviceId: state.deviceId,
         postalCode: state.postalCode,
         scanHistory: state.scanHistory,
@@ -163,8 +258,6 @@ export const selectLocation = (state: CartlyStore) => state.location;
 
 /**
  * Selector to calculate nearby stores with distances
- * @param stores - array of stores with lat/lng coordinates
- * @returns stores sorted by distance from user's location
  */
 export const selectNearbyStores = (stores: StoreWithDistance[], location?: {lat: number; lng: number}): StoreWithDistance[] => {
   if (!location) return stores;

@@ -1,5 +1,5 @@
 # Cartly (PriceMatchr) — Project Snapshot
-**Date**: April 23, 2026 | **Phase**: 4/6 (Data Expansion)
+**Date**: April 25, 2026 | **Phase**: 3/6 (Advanced Matching)
 
 ---
 
@@ -17,6 +17,7 @@
 | Savings Calculator | ✅ Built | `/src/components/SavingsCalculator.tsx` |
 | Store Selector | ✅ Built | `/src/components/StoreSelector.tsx` |
 | Zustand State | ✅ Configured | `/src/store/` |
+| Vision Unit Test | ⚠️ In Progress | `/Test Scan Output/Expected Output.md` |
 
 ### ✅ Scrapers (Python)
 
@@ -163,6 +164,8 @@ python run_all.py
 ## 📝 Notes
 
 - Network connectivity issues resolved
-- Phase 4 (Data Expansion) is the current focus
-- Gemini 2.0 Flash integration is prepared in `/src/lib/gemini.ts`
+- Phase 3 (Advanced Matching) is the current focus
+- Gemini 2.0 Flash Lite integration is active; vision pipeline is undergoing unit testing.
+- Fuzzball implementation pushed to Milestone B.
 - All store data is for **M5V 2K7 postal code** (Toronto)
+

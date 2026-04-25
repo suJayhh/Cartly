@@ -113,7 +113,7 @@ Only PNG and JPG formats are supported. The initial Minimum Viable Product (MVP)
 |---|---|
 | **Endpoint** | `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent` |
 | **API Key** | `GEMINI_API_KEY` (placeholder — store in environment variable, **never** hard-code) |
-| **Model** | `gemini-2.0-flash` |
+| **Model** | `gemini-flash-lite-latest` |
 | **Max Output Tokens** | `1024` |
 | **Temperature** | `0.1` (low creativity — we want deterministic, accurate labels) |
 
@@ -193,7 +193,7 @@ No wrapper object, no explanatory text, no markdown fences.
 3. **Base64-encode** the image.
 4. **Send** to Gemini API with the system prompt and generation config above.
 5. **Parse** the JSON array response.
-6. **Normalise** each item name (lowercase, trim whitespace) for database matching.
+6. **Normalise** each item name (lowercase, trim whitespace, and filter quantity descriptors like "bag of", "carton of", etc.) for database matching.
 7. **Fuzzy-match** each item against the `Products` table (`name`, `brand` fields).
 8. **Return** matched products and pricing data to the client.
 

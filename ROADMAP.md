@@ -1,6 +1,6 @@
 # Cartly Development Roadmap
 
-> **Status**: Core Implementation Active | Last Updated: 2026-04-23
+> **Status**: Core Implementation Active | Last Updated: 2026-04-25
 
 ---
 
@@ -52,12 +52,13 @@
 
 **Objective**: Production-grade fuzzy matching and savings calculation
 
-### Status Update (2026-04-23)
-- [x] **Fuzzy Product Matching** - Real implementation using `fuzzball` (Levenshtein + Token Set Ratio)
-- [x] **Multi-Store Pricing API** - `/api/pricing` returns cross-store comparisons
-- [ ] **Multi-Store Scan logic** - `/api/scan` currently only saves history; lacks comparison logic
-- [ ] **Savings Calculation** - Missing `savings_per_item` and `total_savings` logic
-- [ ] **Flyer Proof Integration** - `flyer_proof_url` field not yet in schema
+### Status Update (2026-04-25)
+- [ ] **Fuzzy Product Matching** - To be implemented using `fuzzball` (Pushed down the line)
+- [ ] **Multi-Store Pricing API** - `/api/pricing` needs refinement for cross-store comparisons
+- [x] **Advanced Normalization** - Regex filtering for container phrasing ("bag of", etc.)
+- [x] **Savings Calculation** - Integrated savings logic in `clientMatching.ts`
+- [ ] **Flyer Proof Integration** - `flyer_proof_url` field not yet fully wired to UI
+
 
 ---
 
@@ -79,24 +80,22 @@
 
 **Objective**: Resolve technical debt and complete missing core logic before PWA Polish.
 
-### Milestone A: Data Foundation & Schema Alignment
-- [ ] **Step A1: Schema Expansion (`src/db/schema.ts`)**
-  - Add missing `stores` fields: `chainBrand`, `address`, `latitude`, `longitude`.
-  - Add missing `products` fields: `category`, `imageUrl`.
-  - Add missing `pricing` fields: `flyer_proof_url`, `is_on_sale`, `valid_to`.
-- [ ] **Step A2: Database Migration** - Generate and run Drizzle migration.
-- [ ] **Step A3: Seed Consolidation** - Update master seed script to populate new fields and re-seed `local.db`.
+### Milestone A: Data Foundation & Schema Alignment (DONE)
+- [x] **Step A1: Schema Expansion (`src/db/schema.ts`)**
+- [x] **Step A2: Database Migration**
+- [x] **Step A3: Seed Consolidation**
 
-### Milestone B: Core Price Matching Engine
-- [ ] **Step B1: Savings Calculation Utility (`src/lib/pricing.ts`)** - Logic to find `lowest_away_price` vs `home_price`.
-- [ ] **Step B2: Upgrade Pricing API** - Return `flyer_proof_url` and calculated savings via `?homeStoreId=`.
+### Milestone B: Core Price Matching Engine (IN PROGRESS)
+- [ ] **Step B1: Savings Calculation Utility**
+- [ ] **Step B2: Upgrade Pricing API**
 
-### Milestone C: The Scan-to-Match Pipeline
-- [ ] **Step C1: Overhaul Scan API (`/api/scan/route.ts`)** - Shift from "save only" to "match and save" logic.
-- [ ] **Step C2: Refine Gemini Parsing** - Ensure prompt returns clean items for `matching.ts`.
 
-### Milestone D: UI/UX Integration
-- [ ] **Step D1: Scan Results UI** - Replace mock random savings with real API data.
+### Milestone C: The Scan-to-Match Pipeline (DONE)
+- [x] **Step C1: Overhaul Scan API**
+- [x] **Step C2: Refine Gemini Parsing** - Upgraded to `gemini-2.0-flash-lite`
+
+### Milestone D: UI/UX Integration (PARTIAL)
+- [x] **Step D1: Scan Results UI** - Now displays real savings from matched items.
 - [ ] **Step D2: Flyer Proof Integration** - Add "View Flyer" button/modal to `ProductCard`.
 - [ ] **Step D3: Shopping List Sync** - Ensure list reflects "Home vs. Away" savings logic.
 

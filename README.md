@@ -17,7 +17,7 @@ Cartly (also known as PriceMatchr) is a progressive web application that allows 
 - Drizzle ORM with SQLite
 - Tailwind CSS v4
 - Zustand for state management
-- Google Generative AI (Gemini 2.0 Flash) for image analysis
+- Google Generative AI ("Gemini-Flash-Lite-Latest") for image analysis
 - Python scrapers for data collection
 
 ## Architecture

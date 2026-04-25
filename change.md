@@ -1,5 +1,12 @@
 # Cartly PWA - Change Log
 
+## [2026-04-25] - Enhanced Matching & Unit Testing
+- **Gemini Model Upgrade**: Transitioned to `gemini-2.0-flash-lite` for the production vision pipeline to optimize for speed and cost while maintaining accuracy.
+- **Enhanced Normalization**: Implemented quantity/container regex filtering in `clientMatching.ts`. The system now strips phrasing like "bag of", "carton of", "bunch of", etc., to improve product matching reliability.
+- **Unit Testing Framework**: Established a new unit testing structure in `/Test Scan Output/`. Created `Expected Output.md` with "Gold Standard" results and specific success criteria (4/6 items correct threshold).
+- **Environment Configuration**: Configured `GEMINI_API_KEY` in `.env.local` for local development and testing of the vision pipeline.
+
+
 ## Critical Correction: ID Type Alignment (String IDs)
 **Issue**: The Drizzle schema uses `text` for all primary keys (`stores.id`, `products.id`, etc.), but the service layer and API were incorrectly using `number` types.
 **Resolution**: Realigned the entire codebase to use `string` IDs, matching the database schema and the Zustand store implementation.

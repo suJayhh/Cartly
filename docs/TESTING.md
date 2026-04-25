@@ -1,6 +1,26 @@
-# Testing Cartly Without Camera/Gemini
+# Testing Cartly
 
-## Overview
+## 1. Vision Recognition Pipeline (Unit Testing)
+
+For verifying the production AI vision pipeline, we use a dedicated unit test suite.
+
+### Test Environment
+- **Location:** `/Test Scan Output/`
+- **Reference Model:** `Gemini-Flash-Lite-Latest`
+- **Target Image:** `test photo of grocery cart.png`
+
+### Running the Test
+1.  Ensure `GEMINI_API_KEY` is set in `.env.local`.
+2.  Upload the test photo in the `/scan` page or run the verification script.
+3.  Compare the output against the "Gold Standard" in [Expected Output.md](file:///c:/Users/jayde/Desktop/Coding Projects/Cartly2/Test Scan Output/Expected Output.md).
+
+### Success Criteria
+The test is considered a **PASS** if at least **4 out of 6** items are correctly identified and matched, with quantity descriptors (e.g., "bag of") correctly filtered out.
+
+---
+
+## 2. Testing Without Camera/Gemini (Mock Mode)
+
 
 Cartly can be tested without a camera or Gemini API key by using mock data that simulates receipt scanning. This is ideal for development and UI testing.
 

@@ -59,6 +59,8 @@ export function matchToShoppingListItem(match: MatchResult): ShoppingListItem | 
 function normalize(text: string): string {
   return text
     .toLowerCase()
+    // Remove common container/quantity phrasing to improve matching accuracy
+    .replace(/\b(bag of|carton of|bunch of|pack of|box of|container of|bottle of|can of)\b/g, '')
     .replace(/[^a-z0-9\s]/g, '')
     .replace(/\s+/g, ' ')
     .trim();

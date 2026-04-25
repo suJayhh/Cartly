@@ -73,6 +73,7 @@ export default function ScanPage() {
 
   const [isClient, setIsClient] = useState(false);
   const [cameraState, setCameraState] = useState<'idle' | 'starting' | 'active' | 'analyzing' | 'error'>('idle');
+  const [cameraErrorReason, setCameraErrorReason] = useState<'denied' | 'notfound' | 'unknown' | null>(null);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
 
   // Debug state
@@ -105,6 +106,7 @@ export default function ScanPage() {
 
   const startCamera = async () => {
     setCameraState('starting');
+    setCameraErrorReason(null);
     try {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
@@ -120,8 +122,20 @@ export default function ScanPage() {
         await videoRef.current.play();
       }
       setCameraState('active');
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Camera error:', err);
+      stopCamera();
+      if (err instanceof DOMException) {
+        if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+          setCameraErrorReason('denied');
+        } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+          setCameraErrorReason('notfound');
+        } else {
+          setCameraErrorReason('unknown');
+        }
+      } else {
+        setCameraErrorReason('unknown');
+      }
       setCameraState('error');
     }
   };
@@ -401,14 +415,44 @@ export default function ScanPage() {
             <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mb-4">
               <Camera className="w-8 h-8 text-red-500" />
             </div>
-            <p className="text-white font-medium text-lg mb-2">Camera Access Denied</p>
-            <p className="text-white/60 text-sm mb-6 max-w-xs">Please allow camera access or upload an image.</p>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="bg-white text-black px-6 py-3 rounded-full font-semibold"
-            >
-              Upload Image
-            </button>
+            {cameraErrorReason === 'denied' ? (
+              <>
+                <p className="text-white font-medium text-lg mb-2">Camera Access Denied</p>
+                <p className="text-white/60 text-sm mb-6 max-w-xs">
+                  Camera permission was blocked. You can enable it in your browser settings, or upload an image instead.
+                </p>
+              </>
+            ) : cameraErrorReason === 'notfound' ? (
+              <>
+                <p className="text-white font-medium text-lg mb-2">No Camera Found</p>
+                <p className="text-white/60 text-sm mb-6 max-w-xs">
+                  No camera was detected on this device. You can upload an image instead.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-white font-medium text-lg mb-2">Camera Error</p>
+                <p className="text-white/60 text-sm mb-6 max-w-xs">
+                  Something went wrong accessing the camera. Try again or upload an image.
+                </p>
+              </>
+            )}
+            <div className="flex gap-3">
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="bg-white text-black px-6 py-3 rounded-full font-semibold"
+              >
+                Upload Image
+              </button>
+              {cameraErrorReason !== 'notfound' && (
+                <button
+                  onClick={startCamera}
+                  className="bg-white/10 text-white px-6 py-3 rounded-full font-medium hover:bg-white/20 transition-colors"
+                >
+                  Retry Camera
+                </button>
+              )}
+            </div>
           </div>
         )}
 

@@ -13,7 +13,7 @@ interface FlyerItem {
   item_id: string;
   name: string;
   brand: string;
-  price: number;
+  price: number | null;
   image_url: string | null;
   valid_to: string;
   multi_buy: string | null;
@@ -264,8 +264,15 @@ async function seed() {
 
     // Group items by canonical product ID to avoid duplicate pricing entries
     const seenProducts = new Set<string>();
+    let skippedMissingPrices = 0;
     
     for (const item of items) {
+      // Skip items with no price
+      if (item.price == null || item.price === undefined || item.price === 0) {
+        skippedMissingPrices++;
+        continue;
+      }
+
       const canonicalId = getCanonicalProductId(item.upc, item.name);
       
       // Skip if we've already added pricing for this product in this store
@@ -274,7 +281,9 @@ async function seed() {
       }
       seenProducts.add(`${storeId}-${canonicalId}`);
       
-      const pricingId = `${storeId}-${item.item_id}`;
+      // Generate unique pricing ID to avoid conflicts
+      const uniqueSuffix = !item.upc ? `-${item.item_id}` : '';
+      const pricingId = `${storeId}-${canonicalId}${uniqueSuffix}`;
       
       await db.insert(schema.pricing).values({
         id: pricingId,
@@ -289,8 +298,9 @@ async function seed() {
       totalPricing++;
     }
     
-    console.log(`  ✅ ${store?.name}: inserted ${seenProducts.size} pricing records`);
+    console.log(`  ✅ ${store?.name}: inserted ${seenProducts.size} pricing records (skipped ${skippedMissingPrices} missing prices)`);
   }
+
 
   // Summary
   console.log(`\n✅ Seed complete!`);

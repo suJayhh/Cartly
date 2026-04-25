@@ -8,7 +8,7 @@
 
 import { db } from '@/db';
 import { pricing, stores, products } from '@/db/schema';
-import { eq, and, gt, sql } from 'drizzle-orm';
+import { eq, and, gt, inArray, isNull, or, isNotNull } from 'drizzle-orm';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -70,16 +70,15 @@ export async function getProductPrices(
   if (!product) return null;
 
   // Build conditions for active pricing
-  const now = new Date();
   const conditions = [
     eq(pricing.productId, productId),
     gt(pricing.price, 0),
     // Only include pricing that hasn't expired
-    sql`(${pricing.validUntil} IS NULL OR ${pricing.validUntil} > ${now.getTime()})`,
+    or(isNull(pricing.validUntil), gt(pricing.validUntil, new Date())),
   ];
 
   if (options?.storeIds?.length) {
-    conditions.push(sql`${pricing.storeId} IN (${sql.join(options.storeIds.map(id => sql`${id}`), sql`, `)})`);
+    conditions.push(inArray(pricing.storeId, options.storeIds));
   }
 
   // Fetch pricing with store info
@@ -222,22 +221,22 @@ export async function getFlyerDeals(options?: {
   limit?: number;
   offset?: number;
 }): Promise<ProductPriceComparison[]> {
-  const now = new Date();
   const limit = options?.limit || 50;
   const offset = options?.offset || 0;
+
+  // Base conditions for active flyer deals
+  const baseConditions = [
+    isNotNull(pricing.flyerProofUrl),
+    isNotNull(pricing.validUntil),
+    gt(pricing.validUntil, new Date()),
+    gt(pricing.price, 0),
+  ];
 
   // Get distinct product IDs that have active flyer deals
   const flyerQuery = db
     .selectDistinct({ productId: pricing.productId })
     .from(pricing)
-    .where(
-      and(
-        sql`${pricing.flyerProofUrl} IS NOT NULL`,
-        sql`${pricing.validUntil} IS NOT NULL`,
-        sql`${pricing.validUntil} > ${now.getTime()}`,
-        gt(pricing.price, 0)
-      )
-    )
+    .where(and(...baseConditions))
     .limit(limit)
     .offset(offset);
 
@@ -250,9 +249,9 @@ export async function getFlyerDeals(options?: {
       .where(
         and(
           eq(pricing.storeId, options.storeId),
-          sql`${pricing.flyerProofUrl} IS NOT NULL`,
-          sql`${pricing.validUntil} IS NOT NULL`,
-          sql`${pricing.validUntil} > ${now.getTime()}`,
+          isNotNull(pricing.flyerProofUrl),
+          isNotNull(pricing.validUntil),
+          gt(pricing.validUntil, new Date()),
           gt(pricing.price, 0)
         )
       )

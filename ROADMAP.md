@@ -2,7 +2,7 @@
 [[README]] | [[PROJECT_SNAPSHOT]] | [[PROJECT_COMPLETION_SUMMARY]] | [[change]] | [[Cartly Specs]] | [[test-scan-results/manual-log]]
 
 
-> **Status**: Core Implementation Active | Last Updated: 2026-04-25 (Scan Success)
+> **Status**: Core Implementation Active | Last Updated: 2026-04-25 (Milestone B Complete)
 
 ---
 
@@ -88,10 +88,14 @@
 - [x] **Step A2: Database Migration**
 - [x] **Step A3: Seed Consolidation**
 
-### Milestone B: Core Price Matching Engine (IN PROGRESS)
-- [ ] **Step B1: Savings Calculation Utility** - Logic to find `lowest_away_price` vs `home_price`.
-- [ ] **Step B2: Upgrade Pricing API** - Return `flyer_proof_url` and calculated savings.
-- [ ] **Step B3: Best Price Logic** - UI highlighting for the lowest price store across scanned items.
+### Milestone B: Core Price Matching Engine (DONE)
+- [x] **Step B1: Savings Calculation Utility** - Logic to find `lowest_away_price` vs `home_price`.
+- [x] **Step B2: Upgrade Pricing API** - Return `flyer_proof_url` and calculated savings.
+- [x] **Step B3: Best Price Logic** - UI highlighting for the lowest price store across scanned items.
+- [x] **Step B4: Harden Gemini prompt** - structured JSON, retries, confidence scoring.
+- [ ] **Step B5: E2E Unit Testing** - Implement unit tests for the full Milestone B e2e flow (Refer to [[unit_test_required]]).
+
+
 
 
 

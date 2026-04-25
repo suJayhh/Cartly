@@ -14,6 +14,8 @@ export interface ProductItem {
   source_store: string;
   upc: string;
   normalized_name: string;
+  image_url?: string | null;
+  valid_to?: string | null;
 }
 
 export interface StorePrice {

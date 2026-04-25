@@ -137,6 +137,9 @@ export interface ShoppingListItem {
   bestStore?: string | null;
   savings?: number;
   imageUrl?: string | null;
+  flyerProofUrl?: string | null;
+  flyerDeal?: boolean;
+  isBestPrice?: boolean;
 }
 // --- Unmatched Item ------------------------------------------------------------
 

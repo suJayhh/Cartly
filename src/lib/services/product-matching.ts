@@ -89,9 +89,94 @@ async function matchByFuzzyName(text: string): Promise<ProductMatch | null> {
 
 // ─── Strategy 3: Gemini AI-Assisted Match ───────────────────────────────────
 
+/** Parse and validate Gemini's structured match response */
+interface GeminiMatchResponse {
+  candidateIndex: number;  // 1-based index into candidates list
+  confidence: number;       // 0-100 AI confidence
+  reason: string;           // brief explanation
+}
+
+function parseGeminiResponse(text: string, maxIndex: number): GeminiMatchResponse | null {
+  // Try JSON parsing first
+  try {
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (parsed && typeof parsed.candidateIndex === 'number') {
+        return {
+          candidateIndex: parsed.candidateIndex,
+          confidence: typeof parsed.confidence === 'number' ? parsed.confidence : 50,
+          reason: typeof parsed.reason === 'string' ? parsed.reason : '',
+        };
+      }
+    }
+  } catch (e) {
+    // Fall through to fallback parsing
+  }
+
+  // Fallback: extract candidate number from plain text
+  const numberMatch = text.match(/^(?:candidate\s*)?#?(\d+)/i);
+  if (numberMatch) {
+    return {
+      candidateIndex: parseInt(numberMatch[1], 10),
+      confidence: 50,
+      reason: '',
+    };
+  }
+
+  // Fallback: check for "none" or similar
+  if (/none/i.test(text) || text.trim() === '') {
+    return null;
+  }
+
+  return null;
+}
+
+/** Build the Gemini matching prompt with strict criteria */
+function buildGeminiMatchingPrompt(rawText: string, candidates: Array<{id: string; name: string; brand: string; score: number}>): string {
+  const candidateList = candidates
+    .map((c, i) => `${i + 1}. [${c.brand}] ${c.name} | ID: ${c.id} | base score: ${Math.round(c.score)}`)
+    .join('\n');
+
+  return `You are a grocery product matching assistant. Match the OCR text from a receipt or product label to the correct product from the candidate list.
+
+**Matching Criteria (ALL must align for a valid match):**
+- Product name/type: e.g., "Tylenol Extra Strength" must match "Tylenol Extra Strength Caplets", NOT "Tylenol PM"
+- Brand: Must be exact or common abbreviation (e.g., "PC" = "President's Choice")
+- Size/weight: Close match (e.g., "500ml" ≈ "500 mL", "1kg" ≠ "500g")
+- Variant: e.g., "Extra Strength" ≠ "Regular", "Organic" ≠ "Conventional"
+- If OCR text is ambiguous (e.g., just "Tylenol"), choose the most common/default variant
+
+**Instructions:**
+1. Compare each candidate against the OCR text using all criteria above
+2. Select the single best matching candidate
+3. Assign a confidence score (0-100):
+   - 90-100: All criteria match perfectly
+   - 70-89: Minor size/weight variation, but brand and type match
+   - 50-69: Only brand matches, variant unclear
+   - Below 50: Do not select - return candidateIndex 0
+4. If NO candidate meets criteria, set candidateIndex to 0
+
+**OCR Text:** "${rawText}"
+
+**Candidates:**
+${candidateList}
+
+**Response (JSON only):**
+\`\`\`json
+{
+  "candidateIndex": <number 1-${candidates.length}, or 0 if none match>,
+  "confidence": <number 0-100>,
+  "reason": "<1 sentence explaining the match>"
+}
+\`\`\``;
+}
+
 async function matchByGemini(rawText: string): Promise<ProductMatch | null> {
   const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
   if (!apiKey) return null;
+
+  const MAX_RETRIES = 2;
 
   try {
     // First, get candidate products from fuzzy search with low threshold
@@ -99,51 +184,62 @@ async function matchByGemini(rawText: string): Promise<ProductMatch | null> {
 
     if (candidates.length === 0) return null;
 
-    // Use Gemini to pick the best match from candidates
-    const candidateList = candidates
-      .map((c, i) => `${i + 1}. ${c.brand} ${c.name} (ID: ${c.id}, score: ${c.score})`)
-      .join('\n');
+    const prompt = buildGeminiMatchingPrompt(rawText, candidates);
 
-    const prompt = `You are a grocery product matching assistant. Given the OCR text from a receipt or product label, select the best matching product from the candidate list. If none match well, respond with "NONE".
+    let data: any;
+    let retries = 0;
 
-OCR Text: "${rawText}"
+    while (retries <= MAX_RETRIES) {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.1, maxOutputTokens: 150 },
+          }),
+        }
+      );
 
-Candidates:
-${candidateList}
-
-Respond with ONLY the candidate number (1-${candidates.length}) or "NONE".`;
-
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.1, maxOutputTokens: 10 },
-        }),
+      if (!response.ok) {
+        console.error(`Gemini API returned status ${response.status}`);
+        return null;
       }
-    );
 
-    if (!response.ok) return null;
+      data = await response.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
 
-    const data = await response.json();
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+      const parsed = parseGeminiResponse(text, candidates.length);
+      if (parsed !== null && parsed.candidateIndex >= 1 && parsed.candidateIndex <= candidates.length) {
+        // Valid response - calculate final confidence as weighted average
+        const chosen = candidates[parsed.candidateIndex - 1];
+        const aiConfidence = Math.max(0, Math.min(100, parsed.confidence));
+        const finalConfidence = Math.round((chosen.score * 0.5 + aiConfidence * 0.5));
 
-    if (text === 'NONE') return null;
+        // Only return if confidence meets threshold
+        if (finalConfidence >= 50) {
+          return {
+            matched: true,
+            productId: String(chosen.id),
+            productName: chosen.name,
+            brand: chosen.brand,
+            confidence: Math.min(finalConfidence, 95),
+            strategy: 'gemini',
+          };
+        }
+        return null;
+      }
 
-    const index = parseInt(text, 10) - 1;
-    if (isNaN(index) || index < 0 || index >= candidates.length) return null;
+      // Response is invalid - retry
+      retries++;
+      if (retries <= MAX_RETRIES) {
+        console.warn(`Gemini returned unparseable response (attempt ${retries}/${MAX_RETRIES}), retrying...`);
+      }
+    }
 
-    const chosen = candidates[index];
-    return {
-      matched: true,
-      productId: String(chosen.id),
-      productName: chosen.name,
-      brand: chosen.brand,
-      confidence: Math.min(chosen.score + 5, 95), // Slight boost for AI verification
-      strategy: 'gemini',
-    };
+    console.error('Gemini failed to return valid match response after retries');
+    return null;
   } catch (error) {
     console.error('Gemini matching error:', error);
     return null;

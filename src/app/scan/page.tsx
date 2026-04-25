@@ -1,52 +1,94 @@
 'use client';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Camera, Loader2, X, ArrowRight, RefreshCw } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import { ScanningLoader } from '@/components/ScanningLoader';
 import { useStore } from '@/store/useStore';
-import { matchItems, loadProducts, matchToShoppingListItem, ProductItem } from '@/lib/clientMatching';
-import { extractJsonArray } from '@/lib/geminiParsing';
-import type { UnmatchedItem } from '@/lib/types';
+import type { ShoppingListItem, UnmatchedItem } from '@/lib/types';
 
-// Gemini debug info shown to user after each scan
-interface GeminiDebugInfo {
-  success: boolean;
-  rawText: string;
-  parsedItems: string[];
-  parseError: string | null;
-  httpStatus: number | null;
-  itemCount: number;
+/**
+ * Response shape from /api/scan/analyze-image
+ */
+interface ServerAnalyzeResult {
+  items: {
+    ocrText: string;
+    brand?: string;
+    size?: string;
+    category?: string;
+    match: {
+      matched: boolean;
+      productId?: string;
+      productName?: string;
+      brand?: string | null;
+      confidence: number;
+      strategy: string;
+      bestPrice?: number | null;
+      bestStore?: string | null;
+      savings?: number | null;
+    };
+    priceComparison?: {
+      storeId: string;
+      storeName: string;
+      storeSlug?: string;
+      storeLogoUrl?: string | null;
+      price: number;
+      unitPrice?: number | null;
+      unitSize?: string | null;
+      rawName?: string | null;
+      flyerProofUrl?: string | null;
+      validUntil?: string | null;
+      isFlyerDeal: boolean;
+      isBestPrice: boolean;
+    } | null;
+    savings?: {
+      homeStorePrice: number;
+      bestPrice: number;
+      bestPriceStore: string;
+      amount: number;
+      percentage: number;
+      isFlyerDeal: boolean;
+    } | null;
+  }[];
+  summary: {
+    totalDetected: number;
+    matchedCount: number;
+    unmatchedCount: number;
+    averageMatchConfidence: number;
+  };
+  cartSummary?: {
+    totalHomeStoreCost: number;
+    totalBestCost: number;
+    totalSavings: number;
+    totalSavingsPercentage: number;
+    topSavingsItems: unknown[];
+  };
+  warnings?: string[];
+  error?: string;
 }
-
-// Full Canadian grocery system prompt from spec (Cartly Specs.md §6.3)
-const GEMINI_SYSTEM_PROMPT = `You are a grocery item identifier for a Canadian grocery shopping app.
-
-Rules — follow every one exactly:
-1. Respond ONLY with a JSON array of item names. No greetings, explanations, apologies, caveats, or any other text.
-2. Use the most common, everyday Canadian English name for each item (e.g. "apples" not "Malus domestica", "milk" not "dairy beverage").
-3. For fresh produce and unpackaged goods: list only the generic item name. Do NOT include brand, cultivar, species, or variety (e.g. "apples" not "Gala apples", "bananas" not "Cavendish bananas", "tomatoes" not "Roma tomatoes").
-4. For packaged / branded convenience items (chips, drinks, cereal, etc.): include the brand AND flavour/variant when visible (e.g. "Lay's Ketchup Chips", "Old Dutch Salt & Vinegar Chips", "Coca-Cola Zero Sugar 355 mL").
-5. If a quantity is clearly visible (e.g. a bag labelled "5 lb"), append it to the name (e.g. "apples 5 lb bag").
-6. This is a Canadian-only product. Use Canadian brand names and spellings (e.g. "President's Choice", "No Name", "flavour" not "flavor").
-7. If you cannot identify an item with reasonable confidence, omit it entirely — do NOT guess.
-8. Return an empty array [] if no grocery items are detected.`;
 
 export default function ScanPage() {
   const router = useRouter();
-  const { addScan, addToList, addUnmatchedItem } = useStore();
+  const { selectedStore, addScan, addToList, addUnmatchedItem } = useStore();
 
   const [isClient, setIsClient] = useState(false);
   const [cameraState, setCameraState] = useState<'idle' | 'starting' | 'active' | 'analyzing' | 'error'>('idle');
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
-  const [products, setProducts] = useState<ProductItem[] | null>(null);
 
-  // Gemini debug state
-  const [geminiDebug, setGeminiDebug] = useState<GeminiDebugInfo | null>(null);
+  // Debug state
+  const [scanDebug, setScanDebug] = useState<{
+    success: boolean;
+    matchedCount: number;
+    totalDetected: number;
+    unmatchedCount: number;
+    totalSavings: number;
+    warnings: string[];
+    error: string | null;
+    items: { name: string; matched: boolean; productName?: string; confidence: number }[];
+  } | null>(null);
 
   // Auto-dismiss timer
   const autoDismissRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -55,21 +97,11 @@ export default function ScanPage() {
   useEffect(() => {
     setIsClient(true);
     startCamera();
-    loadProductData();
     return () => {
       stopCamera();
       if (autoDismissRef.current) clearTimeout(autoDismissRef.current);
     };
   }, []);
-
-  const loadProductData = async () => {
-    try {
-      const data = await loadProducts();
-      setProducts(data);
-    } catch (e) {
-      console.error('Failed to load products:', e);
-    }
-  };
 
   const startCamera = async () => {
     setCameraState('starting');
@@ -96,12 +128,12 @@ export default function ScanPage() {
 
   const stopCamera = () => {
     if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
   };
 
-  const captureAndAnalyze = async () => {
+  const captureAndAnalyze = useCallback(async () => {
     if (!videoRef.current || !canvasRef.current) return;
     const video = videoRef.current;
     const canvas = canvasRef.current;
@@ -132,120 +164,73 @@ export default function ScanPage() {
     stopCamera();
 
     await processImage(imageData);
-  };
+  }, []);
 
-  const analyzeWithGemini = async (imageBase64: string): Promise<{ items: string[]; rawText: string; status: number; parseSuccess: boolean; parseError?: string }> => {
-    const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
-    if (!apiKey) {
-      console.error('[Gemini] Missing API key');
-      return { items: [], rawText: '', status: 0, parseSuccess: false, parseError: 'API key not configured' };
-    }
-
-    const model = 'gemini-flash-lite-latest';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-
-    const base64Data = imageBase64.replace(/^data:image\/\w+;base64,/, '');
-
-    console.log('[Gemini] Sending image to API...');
-
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system_instruction: {
-          parts: [{ text: GEMINI_SYSTEM_PROMPT }]
-        },
-        contents: [{
-          role: 'user',
-          parts: [{
-            inline_data: {
-              mime_type: 'image/jpeg',
-              data: base64Data
-            }
-          }, {
-            text: 'Identify every grocery item in this photo.'
-          }]
-        }],
-        generation_config: {
-          temperature: 0.1,
-          max_output_tokens: 1024,
-          response_mime_type: 'application/json'
-        }
-      })
-    });
-
-    console.log('[Gemini] Response status:', response.status);
-
-    if (!response.ok) {
-      const errorBody = await response.text();
-      console.error('[Gemini] API error:', response.status, errorBody);
-      return { items: [], rawText: `[HTTP ${response.status}] ${errorBody}`, status: response.status, parseSuccess: false, parseError: `API error: ${response.status}` };
-    }
-
-    const data = await response.json();
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    console.log('[Gemini] Raw response text:', rawText);
-
-    if (!rawText) {
-      console.error('[Gemini] No text in response');
-      return { items: [], rawText: '', status: response.status, parseSuccess: false, parseError: 'No text returned from API' };
-    }
-
-    // Use the extracted parsing utility
-    const parseResult = extractJsonArray(rawText, true);
-    console.log('[Gemini] Parsed items:', parseResult.items);
-
-    if (!parseResult.success) {
-      console.error('[Gemini] Parse error:', parseResult.error);
-    }
-
-    return { items: parseResult.items, rawText, status: response.status, parseSuccess: parseResult.success, parseError: parseResult.error };
-  };
-
-  const processImage = async (dataUri: string) => {
+  /**
+   * Send image to server API for E2E pipeline: Gemini OCR + product matching + price comparison.
+   */
+  const processImage = useCallback(async (dataUri: string) => {
     setCameraState('analyzing');
+    setScanDebug(null);
 
     try {
-      // Step 1: Analyze image with Gemini
-      const geminiResult = await analyzeWithGemini(dataUri);
+      const response = await fetch('/api/scan/analyze-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          image: dataUri,
+          homeStoreId: selectedStore?.id ?? undefined,
+        }),
+      });
 
-      // Populate debug info for user visibility
-      const debugInfo: GeminiDebugInfo = {
-        success: geminiResult.parseSuccess && geminiResult.items.length > 0,
-        rawText: geminiResult.rawText,
-        parsedItems: geminiResult.items,
-        parseError: geminiResult.parseError || null,
-        httpStatus: geminiResult.status,
-        itemCount: geminiResult.items.length,
-      };
-      setGeminiDebug(debugInfo);
+      const result: ServerAnalyzeResult = await response.json();
 
-      if (geminiResult.items.length === 0 || !products) {
-        addScan({
-          imageUrl: dataUri,
-          itemCount: 0,
-          savings: 0,
+      if (!response.ok) {
+        console.error('[scan] Server error:', result.error || result);
+        setScanDebug({
+          success: false,
+          matchedCount: 0,
+          totalDetected: 0,
+          unmatchedCount: 0,
+          totalSavings: 0,
+          warnings: Array.isArray(result.warnings) ? result.warnings : [],
+          error: result.error || `Server returned ${response.status}`,
+          items: [],
         });
-        // Show debug panel even for empty results — don't auto-redirect
         return;
       }
 
-      // Step 2: Match items against product database
-      const { results, totalSavings, matchCount } = matchItems(geminiResult.items, products);
+      // Map server response to ShoppingListItem and add each matched item
+      let totalSavings = 0;
 
-      // Step 3: Add ALL items — matched AND unmatched
-      for (const result of results) {
-        if (result.matched) {
-          const listItem = matchToShoppingListItem(result);
-          if (listItem) {
-            addToList(listItem);
-          }
+      for (const item of result.items) {
+        if (item.match.matched && item.match.productId) {
+          // Determine price info
+          const priceFromComparison = item.priceComparison?.price ?? item.match.bestPrice ?? 0;
+          const savingsFromServer = item.savings?.amount ?? item.match.savings ?? 0;
+
+          const listItem: ShoppingListItem = {
+            id: item.match.productId,
+            name: item.match.productName || item.ocrText,
+            brand: item.brand || item.match.brand || null,
+            price: priceFromComparison,
+            quantity: 1,
+            checked: false,
+            bestPrice: item.match.bestPrice ?? null,
+            bestStore: item.match.bestStore ?? null,
+            savings: savingsFromServer,
+            imageUrl: dataUri,
+            flyerProofUrl: item.priceComparison?.flyerProofUrl ?? null,
+            flyerDeal: item.priceComparison?.isFlyerDeal ?? false,
+            isBestPrice: item.priceComparison?.isBestPrice ?? false,
+          };
+          addToList(listItem);
+          totalSavings += savingsFromServer;
         } else {
-          // Track unmatched items for display on list page
+          // Track unmatched items
           const unmatchedItem: UnmatchedItem = {
             id: `unmatched-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-            originalName: result.originalItem,
+            originalName: item.ocrText,
             scanImageUrl: dataUri,
             addedAt: new Date(),
           };
@@ -253,24 +238,47 @@ export default function ScanPage() {
         }
       }
 
+      // Use cart-level savings if available from server
+      const finalSavings = result.cartSummary?.totalSavings ?? totalSavings;
+
+      // Record scan in history
       addScan({
         imageUrl: dataUri,
-        itemCount: matchCount,
-        savings: totalSavings,
+        itemCount: result.summary.matchedCount,
+        savings: finalSavings,
+      });
+
+      // Populate debug info for user visibility
+      setScanDebug({
+        success: result.summary.matchedCount > 0,
+        matchedCount: result.summary.matchedCount,
+        totalDetected: result.summary.totalDetected,
+        unmatchedCount: result.summary.unmatchedCount,
+        totalSavings: finalSavings,
+        warnings: Array.isArray(result.warnings) ? result.warnings : [],
+        error: null,
+        items: result.items.map((i) => ({
+          name: i.ocrText,
+          matched: i.match.matched,
+          productName: i.match.productName || undefined,
+          confidence: i.match.confidence,
+        })),
       });
     } catch (error) {
-      console.error('Scan error:', error);
-      setGeminiDebug({
+      console.error('[scan] Pipeline error:', error);
+      setScanDebug({
         success: false,
-        rawText: '',
-        parsedItems: [],
-        parseError: String(error),
-        httpStatus: null,
-        itemCount: 0,
+        matchedCount: 0,
+        totalDetected: 0,
+        unmatchedCount: 0,
+        totalSavings: 0,
+        warnings: [],
+        error: String(error),
+        items: [],
       });
       setCapturedImage(null);
     }
-  };
+  }, [selectedStore, addScan, addToList, addUnmatchedItem]);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -290,7 +298,7 @@ export default function ScanPage() {
 
   const handleDismissDebug = () => {
     if (autoDismissRef.current) clearTimeout(autoDismissRef.current);
-    setGeminiDebug(null);
+    setScanDebug(null);
   };
 
   const handleContinueToList = () => {
@@ -306,7 +314,7 @@ export default function ScanPage() {
 
   // Auto-dismiss after 8 seconds if successful
   useEffect(() => {
-    if (geminiDebug && geminiDebug.success) {
+    if (scanDebug && scanDebug.success) {
       autoDismissRef.current = setTimeout(() => {
         router.push('/list');
       }, 8000);
@@ -314,7 +322,7 @@ export default function ScanPage() {
     return () => {
       if (autoDismissRef.current) clearTimeout(autoDismissRef.current);
     };
-  }, [geminiDebug, router]);
+  }, [scanDebug, router]);
 
   if (!isClient) return null;
 
@@ -404,13 +412,13 @@ export default function ScanPage() {
           </div>
         )}
 
-        {/* Gemini Debug Panel */}
-        {geminiDebug && (
+        {/* Scan Results Debug Panel */}
+        {scanDebug && (
           <div className="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col">
             {/* Panel header */}
             <div className="bg-gray-900/90 border-b border-white/10 px-4 py-3 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                {geminiDebug.success ? (
+                {scanDebug.success ? (
                   <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
                     <span className="text-green-400 text-lg">✓</span>
                   </div>
@@ -421,12 +429,12 @@ export default function ScanPage() {
                 )}
                 <div>
                   <h3 className="font-semibold text-sm">
-                    {geminiDebug.success ? 'Gemini Results' : 'Gemini Error'}
+                    {scanDebug.success ? 'Scan Results' : 'Scan Error'}
                   </h3>
                   <p className="text-xs text-white/50">
-                    {geminiDebug.httpStatus && <span>HTTP {geminiDebug.httpStatus}</span>}
-                    {geminiDebug.httpStatus && geminiDebug.itemCount !== undefined && ' • '}
-                    {geminiDebug.itemCount} item{geminiDebug.itemCount !== 1 ? 's' : ''} detected
+                    {scanDebug.matchedCount} matched / {scanDebug.totalDetected} detected
+                    {scanDebug.unmatchedCount > 0 && ` • ${scanDebug.unmatchedCount} unmatched`}
+                    {scanDebug.totalSavings > 0 && ` • $${scanDebug.totalSavings.toFixed(2)} savings`}
                   </p>
                 </div>
               </div>
@@ -440,45 +448,56 @@ export default function ScanPage() {
 
             {/* Scrollable content */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
-              {/* Thumbnails */}
+              {/* Thumbnail */}
               {capturedImage && (
                 <img src={capturedImage} alt="Scanned" className="w-20 h-20 rounded-lg object-cover border border-white/10" />
               )}
 
-              {/* Raw Gemini Response */}
-              <div>
-                <h4 className="text-xs font-semibold text-white/60 uppercase tracking-wider mb-2">Raw Gemini Output</h4>
-                <pre className="bg-black/50 border border-white/10 rounded-lg p-3 text-xs text-green-400 font-mono overflow-x-auto whitespace-pre-wrap break-words max-h-40">
-                  {geminiDebug.rawText || '(empty response)'}
-                </pre>
-              </div>
-
-              {/* Parsed Items */}
-              {geminiDebug.parsedItems.length > 0 && (
+              {/* Matched Items */}
+              {scanDebug.items.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-semibold text-white/60 uppercase tracking-wider mb-2">Parsed Items ({geminiDebug.parsedItems.length})</h4>
+                  <h4 className="text-xs font-semibold text-white/60 uppercase tracking-wider mb-2">
+                    Detected Items ({scanDebug.items.length})
+                  </h4>
                   <ul className="space-y-1">
-                    {geminiDebug.parsedItems.map((item, idx) => (
+                    {scanDebug.items.map((item, idx) => (
                       <li key={idx} className="flex items-center gap-2 text-sm">
-                        <span className="w-5 h-5 rounded-full bg-[#065f18]/40 flex items-center justify-center text-xs font-bold">{idx + 1}</span>
-                        {item}
+                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${item.matched ? 'bg-[#065f18]/40' : 'bg-red-500/20'}`}>
+                          {item.matched ? '✓' : '✗'}
+                        </span>
+                        <span>{item.name}</span>
+                        {item.matched && item.productName && (
+                          <span className="text-white/40 text-xs">→ {item.productName} ({item.confidence}%)</span>
+                        )}
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
 
-              {/* Error Message */}
-              {geminiDebug.parseError && !geminiDebug.success && (
+              {/* Warnings */}
+              {scanDebug.warnings.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-semibold text-yellow-500/60 uppercase tracking-wider mb-2">Warnings</h4>
+                  <ul className="text-yellow-400 text-sm space-y-1">
+                    {scanDebug.warnings.map((w, idx) => (
+                      <li key={idx}>• {w}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Error */}
+              {scanDebug.error && (
                 <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3">
-                  <p className="text-red-400 text-sm">{geminiDebug.parseError}</p>
+                  <p className="text-red-400 text-sm">{scanDebug.error}</p>
                 </div>
               )}
             </div>
 
             {/* Action buttons */}
             <div className="bg-gray-900/90 border-t border-white/10 px-4 py-3 flex gap-3">
-              {geminiDebug.success && (
+              {scanDebug.success && (
                 <button
                   onClick={handleContinueToList}
                   className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-[#00450d] to-[#065f18] text-white py-3 rounded-xl font-semibold active:scale-[0.98] transition-transform"
@@ -488,17 +507,17 @@ export default function ScanPage() {
               )}
               <button
                 onClick={handleTryAgain}
-                className={`${geminiDebug.success ? 'flex-1' : 'flex-1'} flex items-center justify-center gap-2 bg-white/10 text-white py-3 rounded-xl font-medium active:scale-[0.98] transition-colors hover:bg-white/20`}
+                className={`${scanDebug.success ? 'flex-1' : 'flex-1'} flex items-center justify-center gap-2 bg-white/10 text-white py-3 rounded-xl font-medium active:scale-[0.98] transition-colors hover:bg-white/20`}
               >
                 <RefreshCw className="w-4 h-4" />
-                {geminiDebug.success ? 'Try Again' : 'Retry Scan'}
+                {scanDebug.success ? 'Try Again' : 'Retry Scan'}
               </button>
             </div>
           </div>
         )}
 
         {/* Capture Button — hidden when debug panel is showing */}
-        {!geminiDebug && cameraState !== 'analyzing' && (
+        {!scanDebug && cameraState !== 'analyzing' && (
           <div className="absolute bottom-32 left-0 w-full z-20 flex flex-col items-center gap-6">
             <div className="relative group">
               <div className="absolute inset-0 bg-[#00450d]/40 rounded-full blur-2xl scale-125 transition-transform"></div>

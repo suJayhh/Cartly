@@ -13,13 +13,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    console.log('[scan/image] Calling analyzeCartImage...');
     const result = await analyzeCartImage(image);
+    console.log('[scan/image] Result:', JSON.stringify(result));
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error('Image analyze error:', error);
+    console.error('[scan/image] Error:', error);
+    const message = error instanceof Error ? error.message : 'Unknown error';
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: 'Internal server error', details: message },
       { status: 500 }
     );
   }

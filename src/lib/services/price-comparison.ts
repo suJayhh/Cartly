@@ -119,7 +119,7 @@ function buildComparison(
   pricingRows: {
     storeId: string; storeName: string; storeSlug?: string; storeLogoUrl?: string | null;
     price: number; unitPrice?: number | null; unitSize?: string | null; rawName?: string | null;
-    flyerProofUrl?: string | null; validUntil?: number | null;
+    flyerProofUrl?: string | null; validUntil?: Date | null;
   }[]
 ): ProductPriceComparison {
   const bestPrice = pricingRows.length > 0 ? pricingRows[0].price : null;

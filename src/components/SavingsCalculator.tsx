@@ -79,7 +79,7 @@ export function SavingsCalculator() {
         , storePrices[0]);
         cheapestPrice = cheapestStorePrice.price;
         cheapestStoreName = cheapestStorePrice.storeName;
-        flyerProofUrl = cheapestStorePrice.flyerProofUrl;
+        flyerProofUrl = cheapestStorePrice.flyerProofUrl ?? null;
       }
 
       totalCurrent += currentPrice;
@@ -87,7 +87,7 @@ export function SavingsCalculator() {
 
       if (currentPrice > cheapestPrice) {
         itemSavings.push({
-          name: item.normalizedName || 'Unknown Product',
+          name: item.name || 'Unknown Product',
           currentPrice,
           cheapestPrice,
           storeName: cheapestStoreName,

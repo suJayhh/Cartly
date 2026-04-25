@@ -24,7 +24,7 @@ export async function decrypt(input: string): Promise<SessionPayload> {
   const { payload } = await jwtVerify(input, key, {
     algorithms: ["HS256"],
   });
-  return payload;
+  return payload as SessionPayload;
 }
 
 export const createToken = encrypt;

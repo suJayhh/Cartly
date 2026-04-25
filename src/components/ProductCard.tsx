@@ -1,6 +1,7 @@
 'use client';
 
-import { useStore, type ShoppingListItem } from '@/store/useStore';
+import { useStore } from '@/store/useStore';
+import type { ShoppingListItem } from '@/lib/types';
 
 interface ProductCardProps {
   product: ShoppingListItem;
@@ -20,13 +21,8 @@ export default function ProductCard({ product, showCompare = false, compact = fa
     }
   };
 
-  const displayPrice = product.isOnSale && product.salePrice 
-    ? product.salePrice 
-    : product.price;
-
-  const savings = product.isOnSale && product.salePrice
-    ? product.price - product.salePrice
-    : 0;
+  const displayPrice = product.bestPrice ?? product.price;
+  const savings = product.savings ?? 0;
 
   if (compact) {
     return (
@@ -44,11 +40,6 @@ export default function ProductCard({ product, showCompare = false, compact = fa
 
         {/* Product Info */}
         <div className="flex flex-1 flex-col items-start min-w-0">
-          {product.isOnSale && (
-            <span className="mb-1 rounded bg-red-100 px-1.5 py-0.5 text-xs font-medium text-red-600">
-              SALE
-            </span>
-          )}
           <h3 className="truncate text-sm font-medium text-gray-900 w-full">{product.name}</h3>
           {product.brand && (
             <p className="text-xs text-gray-500">{product.brand}</p>
@@ -61,7 +52,7 @@ export default function ProductCard({ product, showCompare = false, compact = fa
             <span className="text-lg font-bold text-gray-900">
               ${displayPrice.toFixed(2)}
             </span>
-            {product.isOnSale && (
+            {savings > 0 && (
               <span className="text-xs text-gray-400 line-through">
                 ${product.price.toFixed(2)}
               </span>
@@ -84,11 +75,11 @@ export default function ProductCard({ product, showCompare = false, compact = fa
 
   return (
     <div className="flex flex-col overflow-hidden rounded-xl bg-white shadow-sm border border-gray-100 transition-shadow hover:shadow-md">
-      {/* Sale Badge */}
-      {product.isOnSale && (
-        <div className="bg-red-500 px-3 py-1">
+      {/* Savings Badge */}
+      {savings > 0 && (
+        <div className="bg-green-600 px-3 py-1">
           <span className="text-xs font-bold uppercase tracking-wide text-white">
-            🔥 On Sale — Save ${savings.toFixed(2)}
+            💰 Save ${savings.toFixed(2)} at {product.bestStore ?? 'competitor'}
           </span>
         </div>
       )}
@@ -108,13 +99,6 @@ export default function ProductCard({ product, showCompare = false, compact = fa
             </svg>
           </div>
         )}
-
-        {/* Category Badge */}
-        {product.category && (
-          <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-medium text-gray-700">
-            {product.category}
-          </span>
-        )}
       </div>
 
       {/* Product Info */}
@@ -130,7 +114,7 @@ export default function ProductCard({ product, showCompare = false, compact = fa
             <span className="text-2xl font-bold text-gray-900">
               ${displayPrice.toFixed(2)}
             </span>
-            {product.isOnSale && (
+            {savings > 0 && (
               <span className="text-sm text-gray-400 line-through">
                 ${product.price.toFixed(2)}
               </span>
@@ -163,27 +147,6 @@ export default function ProductCard({ product, showCompare = false, compact = fa
             </>
           )}
         </button>
-
-        {/* Price Comparison (if enabled) */}
-        {showCompare && product.storePrices && product.storePrices.length > 1 && (
-          <div className="mt-3 pt-3 border-t border-gray-100">
-            <p className="text-xs text-gray-500 mb-2">Price at other stores:</p>
-            <div className="flex flex-wrap gap-1">
-              {product.storePrices.map((sp: { storeId: string; storeName: string; price: number }) => (
-                <span
-                  key={sp.storeId}
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                    sp.price < displayPrice
-                      ? 'bg-green-100 text-green-700'
-                      : 'bg-gray-100 text-gray-600'
-                  }`}
-                >
-                  {sp.storeName}: ${sp.price.toFixed(2)}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

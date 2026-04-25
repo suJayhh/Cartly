@@ -10,11 +10,11 @@ export default function Home() {
   // Calculate savings based on shopping list
   // Note: For a real app, this would be historical data. 
   // Here we'll calculate based on current list to show functionality.
-  const totalLoblawsPrice = shoppingList.reduce((sum, item) => sum + (item.isOnSale && item.salePrice ? item.salePrice : item.price), 0);
+  const totalLoblawsPrice = shoppingList.reduce((sum, item) => sum + item.price, 0);
   
-  // Mock price matched total for demonstration (in reality, would compare against best deals)
-  const priceMatchedTotal = totalLoblawsPrice * 0.79; // ~21% savings
-  const totalSavings = totalLoblawsPrice - priceMatchedTotal;
+  // Price matched total: sum of bestPrice across all items (real data from matching)
+  const priceMatchedTotal = shoppingList.reduce((sum, item) => sum + (item.bestPrice ?? item.price), 0);
+  const totalSavings = shoppingList.reduce((sum, item) => sum + (item.savings ?? 0), 0);
   const savingsPercentage = totalLoblawsPrice > 0 ? Math.round((totalSavings / totalLoblawsPrice) * 100) : 0;
 
   // Mock history items for demonstration
@@ -107,10 +107,10 @@ export default function Home() {
                     <p className="text-xs uppercase tracking-widest font-bold text-[#005faf] mb-2">Total Weekly
                         Savings</p>
                     <div className="flex items-baseline gap-2">
-                        <span className="text-6xl font-extrabold font-['Plus_Jakarta_Sans'] tracking-tighter text-[#1B5E20]">${totalSavings > 0 ? totalSavings.toFixed(2) : '54.30'}</span>
+                        <span className="text-6xl font-extrabold font-['Plus_Jakarta_Sans'] tracking-tighter text-[#1B5E20]">${totalSavings.toFixed(2)}</span>
                         <span className="text-[#1B5E20] font-semibold flex items-center gap-1">
                             <span className="material-symbols-outlined text-sm">trending_down</span>
-                            {savingsPercentage > 0 ? savingsPercentage : '21'}% saved
+                            {savingsPercentage}% saved
                         </span>
                     </div>
                 </div>
@@ -118,11 +118,11 @@ export default function Home() {
             {/* Price Comparison Cards */}
             <div className="col-span-6 bg-[#e6f6ff] p-6 rounded-xl flex flex-col justify-between h-32">
                 <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Loblaws Total</p>
-                <p className="text-2xl font-bold text-[#071e27]">${totalLoblawsPrice > 0 ? totalLoblawsPrice.toFixed(2) : '258.15'}</p>
+                <p className="text-2xl font-bold text-[#071e27]">${totalLoblawsPrice.toFixed(2)}</p>
             </div>
             <div className="col-span-6 bg-[#A5D6A7] p-6 rounded-xl flex flex-col justify-between h-32">
                 <p className="text-xs font-semibold text-[#1B5E20] uppercase tracking-wider">Price Matched</p>
-                <p className="text-2xl font-bold text-[#1B5E20]">${priceMatchedTotal > 0 ? priceMatchedTotal.toFixed(2) : '203.85'}</p>
+                <p className="text-2xl font-bold text-[#1B5E20]">${priceMatchedTotal.toFixed(2)}</p>
             </div>
         </section>
 

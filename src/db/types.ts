@@ -1,48 +1,28 @@
 /**
- * TypeScript types that mirror the unified_prices_normalized.json schema
- * Used for type safety when working with scraped/normalized price data
+ * Type exports for Cartly database schema
+ * These are inferred from Drizzle table definitions
  */
 
-export interface UnifiedPriceMetadata {
-  generated_at: string;
-  postal_code: string;
-  stores_included: string[];
-  total_items: number;
-  normalized_at: string;
-}
+import type { InferSelectModel } from "drizzle-orm";
 
-export interface UnifiedPriceItem {
-  item_id: number;
-  name: string;
-  brand: string | null;
-  price: number;
-  image_url: string | null;
-  valid_to: string | null;
-  multi_buy: string | null;
-  purchase_limit: string | null;
-  standard_unit: string | null;
-  raw_text: string;
-  source_store: string;
-  upc: string;
-  normalized_name: string;
-}
-
-export interface UnifiedPriceData {
-  metadata: UnifiedPriceMetadata;
-  items: UnifiedPriceItem[];
-}
-
-/**
- * Simplified type for seed script mapping
- */
+// Import types for seed script - matches JSON data structure
 export interface SeedPriceItem {
-  item_id: number;
-  name: string;
-  brand: string | null;
-  price: number;
-  standard_unit: string | null;
-  raw_text: string;
-  source_store: string;
   upc: string;
   normalized_name: string;
+  brand: string;
+  standard_unit: string;
+  price: number;
+  source_store: string;
+  unit_size?: string;
+  unit_price?: number;
+  raw_text?: string;
+  name?: string;
 }
+
+// Infer types from table definitions
+export type Store = InferSelectModel<typeof import("./schema").stores>;
+export type Product = InferSelectModel<typeof import("./schema").products>;
+export type Pricing = InferSelectModel<typeof import("./schema").pricing>;
+export type User = InferSelectModel<typeof import("./schema").users>;
+export type ScanHistory = InferSelectModel<typeof import("./schema").scanHistory>;
+export type ScanItem = InferSelectModel<typeof import("./schema").scanItems>;

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Product } from '@/lib/types';
+import type { ShoppingListItem } from '@/lib/types';
 
 export type StoreSelection = {
   id: string;
@@ -21,21 +21,6 @@ interface RecentScan {
   itemCount: number;
   savings: number;
   createdAt: Date;
-}
-
-export interface ShoppingListItem extends Product {
-  name: string;
-  price: number;
-  isOnSale: boolean;
-  salePrice: number | null;
-  imageUrl?: string;
-  category?: string;
-  storePrices?: {
-    storeId: string;
-    storeName: string;
-    price: number;
-  }[];
-  matchConfidence?: number;
 }
 
 interface AppState {

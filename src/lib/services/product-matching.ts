@@ -28,7 +28,7 @@ export interface ProductMatch {
   /** Whether a match was found */
   matched: boolean;
   /** Matched product ID */
-  productId?: number;
+  productId?: string;
   /** Matched product name */
   productName?: string;
   /** Matched product brand */
@@ -79,7 +79,7 @@ async function matchByFuzzyName(text: string): Promise<ProductMatch | null> {
 
   return {
     matched: true,
-    productId: result.productId ? parseInt(result.productId, 10) : undefined,
+    productId: result.productId ? String(result.productId) : undefined,
     productName: result.productName,
     brand: result.brand,
     confidence: result.confidence,
@@ -138,7 +138,7 @@ Respond with ONLY the candidate number (1-${candidates.length}) or "NONE".`;
     const chosen = candidates[index];
     return {
       matched: true,
-      productId: parseInt(chosen.id, 10),
+      productId: String(chosen.id),
       productName: chosen.name,
       brand: chosen.brand,
       confidence: Math.min(chosen.score + 5, 95), // Slight boost for AI verification

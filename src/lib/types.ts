@@ -136,6 +136,7 @@ export interface ShoppingListItem {
   bestPrice?: number | null;
   bestStore?: string | null;
   savings?: number;
+  imageUrl?: string | null;
 }
 
 // ─── Location ────────────────────────────────────────────────────────────────
@@ -167,6 +168,7 @@ export interface CartlyStore {
   shoppingList: ShoppingListItem[];
   postalCode: string | null;
   location: Location | null;
+  deviceId: string | null;
   scanHistory: { imageUrl: string; itemCount: number; savings: number; date: string }[];
   
   setSelectedStore: (store: { id: string; name: string } | null) => void;
@@ -177,6 +179,7 @@ export interface CartlyStore {
   setPostalCode: (code: string | null) => void;
   setLocation: (location: Location | null) => void;
   addScan: (scan: { imageUrl: string; itemCount: number; savings: number }) => void;
+  getDeviceId: () => string;
 }
 
 // ─── API Response Wrappers ───────────────────────────────────────────────────
@@ -184,4 +187,24 @@ export interface CartlyStore {
 export interface ApiResponse<T> {
   data?: T;
   error?: string;
+}
+
+
+// Legacy types for useStore (deprecated - using new client-side approach)
+export interface ScanItemLegacy {
+  id: string;
+  productId: string;
+  productName: string;
+  brand?: string;
+  price: number;
+  homeStorePrice?: number;
+  bestPrice?: number;
+  potentialSavings?: number;
+}
+
+export interface ScanResultLegacy {
+  id: string;
+  items: ScanItemLegacy[];
+  totalSavings: number;
+  createdAt: Date;
 }

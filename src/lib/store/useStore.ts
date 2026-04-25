@@ -7,7 +7,7 @@
 
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import type { CartlyStore, ScanItemLegacy, ScanResultLegacy, Location, StoreWithDistance } from '../types';
+import type { CartlyStore, ScanItemLegacy, ScanResultLegacy, Location, StoreWithDistance, ShoppingListItem } from '../types';
 import { calculateDistance } from '../location';
 
 // Generate a unique device ID
@@ -22,23 +22,20 @@ export const useStore = create<CartlyStore>()(
       // Initial State
       // ========================
 
-      // Selected Store - current store ID (number) and name
+      // Selected Store - current store ID and name
       selectedStore: {
-        storeId: null,
-        storeName: null,
+        id: null,
+        name: null,
       },
 
-      // Cart/Shopping List - array of product IDs (numbers)
-      cart: [],
+      // Shopping List - array of items
+      shoppingList: [],
 
       // Postal Code - user's detected/entered postal code for store filtering
       postalCode: null,
 
       // Location - user's detected/entered location for proximity calculations
       location: null,
-
-      // Scan Results - array of scanned items from last analysis
-      scanResults: null,
 
       // Device ID - unique identifier for the user
       deviceId: null,
@@ -50,12 +47,12 @@ export const useStore = create<CartlyStore>()(
       // Actions
       // ========================
 
-      addScan: (scan) => {
+      addScan: (scan: { imageUrl: string; itemCount: number; savings: number }) => {
         const { scanHistory } = get();
         set({
           scanHistory: [
             { ...scan, date: new Date().toISOString() },
-            ...(scanHistory || [])
+            ...scanHistory
           ]
         });
       },
@@ -63,64 +60,59 @@ export const useStore = create<CartlyStore>()(
       /**
        * Set the currently selected store
        */
-      setSelectedStore: (storeId: number, storeName: string) => {
-        set({
-          selectedStore: {
-            storeId,
-            storeName,
-          },
-        });
+      setSelectedStore: (store: { id: string; name: string } | null) => {
+        set({ selectedStore: store });
       },
 
       /**
        * Clear the selected store
        */
       clearSelectedStore: () => {
-        set({
-          selectedStore: {
-            storeId: null,
-            storeName: null,
-          },
-        });
+        set({ selectedStore: null });
       },
 
       /**
        * Add a product to the shopping list
        */
-      addToList: (productId: number) => {
-        const { cart } = get();
-        // Prevent duplicates
-        if (!cart.includes(productId)) {
-          set({ cart: [...cart, productId] });
+      addToShoppingList: (item: ShoppingListItem) => {
+        const { shoppingList } = get();
+        // Prevent duplicates by checking if productId exists
+        if (!shoppingList.some(existing => existing.id === item.id)) {
+          set({ shoppingList: [...shoppingList, item] });
         }
       },
 
       /**
        * Remove a product from the shopping list
        */
-      removeFromList: (productId: number) => {
-        const { cart } = get();
-        set({ cart: cart.filter((id) => id !== productId) });
+      removeFromShoppingList: (productId: string) => {
+        const { shoppingList } = get();
+        set({ shoppingList: shoppingList.filter((item) => item.id !== productId) });
+      },
+
+      /**
+       * Toggle item checked status
+       */
+      toggleItemChecked: (productId: string) => {
+        const { shoppingList } = get();
+        set({
+          shoppingList: shoppingList.map((item) =>
+            item.id === productId ? { ...item, checked: !item.checked } : item
+          ),
+        });
       },
 
       /**
        * Clear all items from the shopping list
        */
-      clearList: () => {
-        set({ cart: [] });
-      },
-
-      /**
-       * Check if a product is in the shopping list
-       */
-      isInList: (productId: number) => {
-        return get().cart.includes(productId);
+      clearShoppingList: () => {
+        set({ shoppingList: [] });
       },
 
       /**
        * Set the user's postal code for store filtering
        */
-      setPostalCode: (code: string) => {
+      setPostalCode: (code: string | null) => {
         set({ postalCode: code });
       },
 
@@ -129,31 +121,6 @@ export const useStore = create<CartlyStore>()(
        */
       setLocation: (location: Location | null) => {
         set({ location });
-      },
-
-      /**
-       * Set scan results from an image analysis
-       */
-      setScanResults: (items: ScanItemLegacy[]) => {
-        const totalSavings = items.reduce((sum, item) => {
-          return sum + (item.potentialSavings || 0);
-        }, 0);
-
-        const scanResult: ScanResultLegacy = {
-          id: `${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 9)}`,
-          items,
-          totalSavings,
-          createdAt: new Date(),
-        };
-
-        set({ scanResults: scanResult });
-      },
-
-      /**
-       * Clear scan results
-       */
-      clearScanResults: () => {
-        set({ scanResults: null });
       },
 
       /**
@@ -180,40 +147,18 @@ export const useStore = create<CartlyStore>()(
 
       // Only persist these fields
       partialize: (state) => ({
-        cart: state.cart,
+        shoppingList: state.shoppingList,
         deviceId: state.deviceId,
         postalCode: state.postalCode,
+        scanHistory: state.scanHistory,
       }),
-
-      // Merge persisted state — handle migration from old string-based cart
-      merge: (persisted, current) => {
-        const persistedAny = persisted as Record<string, unknown>;
-        // Migrate cart from string[] to number[] if needed
-        if (Array.isArray(persistedAny?.cart)) {
-          persistedAny.cart = persistedAny.cart.map((id: unknown) =>
-            typeof id === 'string' ? parseInt(id, 10) : id
-          ).filter((id: unknown): id is number => typeof id === 'number' && !isNaN(id));
-        }
-        // Migrate selectedStore.storeId from string to number if needed
-        if (persistedAny?.selectedStore && typeof (persistedAny.selectedStore as Record<string, unknown>).storeId === 'string') {
-          const parsed = parseInt((persistedAny.selectedStore as Record<string, unknown>).storeId as string, 10);
-          (persistedAny.selectedStore as Record<string, unknown>).storeId = isNaN(parsed) ? null : parsed;
-        }
-        return {
-          ...current,
-          ...(persistedAny as object),
-        };
-      },
     }
   )
 );
 
 // Selectors for commonly used state slices
 export const selectSelectedStore = (state: CartlyStore) => state.selectedStore;
-export const selectCart = (state: CartlyStore) => state.cart;
-export const selectCartCount = (state: CartlyStore) => state.cart.length;
 export const selectPostalCode = (state: CartlyStore) => state.postalCode;
-export const selectScanResults = (state: CartlyStore) => state.scanResults;
 export const selectLocation = (state: CartlyStore) => state.location;
 
 /**
@@ -226,7 +171,7 @@ export const selectNearbyStores = (stores: StoreWithDistance[], location?: {lat:
 
   return stores
     .map((store) => {
-      if (store.lat !== undefined && store.lng !== undefined) {
+      if (store.lat != null && store.lng != null) {
         return {
           ...store,
           distance: calculateDistance(

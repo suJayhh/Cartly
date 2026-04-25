@@ -11,6 +11,7 @@ import type { SeedPriceItem } from "./types";
 import { eq, sql } from "drizzle-orm";
 import { readFileSync } from "fs";
 import { join } from "path";
+import crypto from "crypto";
 
 const DATA_FILE = join(__dirname, "../../scraper/data/unified_prices_normalized.json");
 
@@ -48,9 +49,10 @@ async function seed() {
 
     if (!existingStore) {
       await localDb.insert(stores).values({
+        id: crypto.randomUUID(),
         name: store.name,
         slug: store.slug,
-        createdAt: Math.floor(Date.now() / 1000),
+        createdAt: new Date(),
       });
       console.log(`   ✓ Created store: ${store.name}`);
     } else {
@@ -59,7 +61,7 @@ async function seed() {
   }
 
   // Get store IDs for mapping
-  const storeMap = new Map<string, number>();
+  const storeMap = new Map<string, string>();
   for (const store of STORE_CONFIG) {
     const result = await localDb
       .select({ id: stores.id, slug: stores.slug })
@@ -107,11 +109,12 @@ async function seed() {
 
       if (!existingProduct) {
         await localDb.insert(products).values({
+          id: crypto.randomUUID(),
           upc: item.upc,
           normalizedName: item.normalized_name,
           brand: item.brand || null,
-          standardUnit: item.standard_unit || null,
-          createdAt: Math.floor(Date.now() / 1000),
+          standardUnit: item.standard_unit || "unit",
+          createdAt: new Date(),
         });
         productsUpserted++;
       } else {
@@ -133,7 +136,7 @@ async function seed() {
   // ========================================================================
   console.log("🔗 Step 3/5: Building product ID map...");
 
-  const productMap = new Map<string, number>();
+  const productMap = new Map<string, string>();
   const allProducts = await localDb.select({ id: products.id, upc: products.upc }).from(products);
 
   for (const product of allProducts) {
@@ -176,14 +179,14 @@ async function seed() {
   }
 
   // Use transaction for performance
-  const insert = rawDb.prepare('INSERT OR REPLACE INTO pricing (product_id, store_id, price, raw_name, updated_at) VALUES (?, ?, ?, ?, ?)');
+  const insert = rawDb.prepare('INSERT OR REPLACE INTO pricing (id, product_id, store_id, price, raw_name, updated_at) VALUES (?, ?, ?, ?, ?, ?)');
   
   const insertAll = rawDb.transaction((itemsToInsert: SeedPriceItem[]) => {
     for (const item of itemsToInsert) {
       const pid = productMap.get(item.upc);
       const sid = storeMap.get(item.source_store);
       if (pid && sid) {
-        insert.run(pid, sid, item.price, item.raw_text || item.name || item.normalized_name || 'Unknown', now);
+        insert.run(crypto.randomUUID(), pid, sid, item.price, item.raw_text || item.name || item.normalized_name || 'Unknown', now);
       }
     }
   });

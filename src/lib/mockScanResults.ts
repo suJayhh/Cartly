@@ -20,7 +20,7 @@ export function getMockScanResults(products: Product[] = []) {
     name: item.name,
     estimatedPrice: item.price,
     matchedProduct: products.find(p => 
-      p.name.toLowerCase().includes(item.name.toLowerCase().split(' ')[0])
+      p.normalizedName?.toLowerCase().includes(item.name.toLowerCase().split(' ')[0])
     )
   }));
   

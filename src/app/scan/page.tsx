@@ -5,7 +5,6 @@ import Navigation from '@/components/Navigation';
 import { ScanningLoader } from '@/components/ScanningLoader';
 import ScanResultsPanel from '@/components/ScanResultsPanel';
 import { useStore } from '@/store/useStore';
-import type { UnmatchedItem } from '@/lib/types';
 
 /**
  * Response shape from /api/scan/analyze-image
@@ -30,25 +29,36 @@ interface ServerAnalyzeResult {
       savings?: number | null;
     };
     priceComparison?: {
-      storeId: string;
-      storeName: string;
-      storeSlug?: string;
-      storeLogoUrl?: string | null;
-      price: number;
-      unitPrice?: number | null;
-      unitSize?: string | null;
-      rawName?: string | null;
-      flyerProofUrl?: string | null;
-      validUntil?: string | null;
-      isFlyerDeal: boolean;
-      isBestPrice: boolean;
+      productId: string;
+      productName: string;
+      brand?: string | null;
+      standardUnit?: string | null;
+      prices: {
+        storeId: string;
+        storeName: string;
+        storeSlug?: string;
+        storeLogoUrl?: string | null;
+        price: number;
+        unitPrice?: number | null;
+        unitSize?: string | null;
+        rawName?: string | null;
+        flyerProofUrl?: string | null;
+        validUntil?: string | null;
+        isFlyerDeal: boolean;
+        isBestPrice: boolean;
+      }[];
+      bestPrice: number | null;
+      bestPriceStore: string | null;
+      averagePrice: number | null;
+      priceRange: { min: number; max: number } | null;
+      flyerDealsCount: number;
     } | null;
     savings?: {
       homeStorePrice: number;
       bestPrice: number;
       bestPriceStore: string;
-      amount: number;
-      percentage: number;
+      savings: number;
+      savingsPercentage: number;
       isFlyerDeal: boolean;
     } | null;
   }[];
@@ -244,8 +254,8 @@ export default function ScanPage() {
 
       for (const item of result.items) {
         if (item.match.matched && item.match.productId) {
-          const priceFromComparison = item.priceComparison?.price ?? item.match.bestPrice ?? 0;
-          const savingsFromServer = item.savings?.amount ?? item.match.savings ?? 0;
+          const priceFromComparison = item.savings?.homeStorePrice ?? item.priceComparison?.bestPrice ?? 0;
+          const savingsFromServer = item.savings?.savings ?? 0;
 
           const listItem = {
             id: item.match.productId,
@@ -254,12 +264,12 @@ export default function ScanPage() {
             price: priceFromComparison,
             quantity: 1,
             checked: false,
-            bestPrice: item.match.bestPrice ?? null,
-            bestStore: item.match.bestStore ?? null,
+            bestPrice: item.priceComparison?.bestPrice ?? null,
+            bestStore: item.priceComparison?.bestPriceStore ?? null,
             savings: savingsFromServer,
-            flyerProofUrl: item.priceComparison?.flyerProofUrl ?? null,
-            flyerDeal: item.priceComparison?.isFlyerDeal ?? false,
-            isBestPrice: item.priceComparison?.isBestPrice ?? false,
+            flyerProofUrl: item.priceComparison?.prices?.find(p => p.flyerProofUrl)?.flyerProofUrl ?? null,
+            flyerDeal: item.priceComparison?.prices?.some(p => p.isFlyerDeal) ?? false,
+            isBestPrice: item.priceComparison?.prices?.some(p => p.isBestPrice) ?? false,
           };
           addToList(listItem);
           totalSavings += savingsFromServer;
@@ -284,23 +294,24 @@ export default function ScanPage() {
       });
 
       // Determine store labels from price comparisons
-      const storeALabel = result.items.find(i => i.priceComparison?.storeName)?.priceComparison?.storeName ?? 'Store A';
-      const storeBLabel = 'Other';
+      const storeALabel = result.items
+        .find(i => i.priceComparison?.prices?.length)
+        ?.priceComparison?.prices?.[0]?.storeName ?? 'Store A';
 
       // Build panel data
       const matched: PanelMatchedItem[] = result.items
         .filter(i => i.match.matched && i.match.productId)
         .map(i => {
           const comp = i.priceComparison;
-          const homePrice = i.savings?.homeStorePrice ?? comp?.price ?? null;
+          const homePrice = i.savings?.homeStorePrice ?? comp?.prices?.[0]?.price ?? null;
           const bestPriceVal = i.savings?.bestPrice ?? null;
-          const bestStoreName = i.savings?.bestPriceStore ?? comp?.storeName ?? null;
-          const savingsAmt = i.savings?.amount ?? i.match.savings ?? null;
+          const bestStoreName = i.savings?.bestPriceStore ?? null;
+          const savingsAmt = i.savings?.savings ?? null;
 
           let cheaper: 'A' | 'B' | 'same' | null = null;
           if (homePrice !== null && bestPriceVal !== null) {
-            if (homePrice < bestPriceVal) cheaper = 'A';
-            else if (bestPriceVal < homePrice) cheaper = 'B';
+            if (bestPriceVal < homePrice) cheaper = 'A';
+            else if (homePrice < bestPriceVal) cheaper = 'B';
             else cheaper = 'same';
           }
 
@@ -313,7 +324,7 @@ export default function ScanPage() {
             priceA: bestPriceVal !== null ? bestPriceVal : homePrice,
             storeALabel: bestStoreName || storeALabel,
             priceB: homePrice,
-            storeBLabel: storeALabel,
+            storeBLabel: selectedStore?.name ?? storeALabel,
             savings: savingsAmt,
             cheaper,
           };
@@ -329,10 +340,21 @@ export default function ScanPage() {
         totalItems: result.summary.totalDetected,
         matchedCount: result.summary.matchedCount,
         totalSavings: finalSavings,
-        cheapestStore: result.items
-          .map(i => i.priceComparison?.storeName)
-          .filter(Boolean)
-          .reduce<string>((best, name) => name!, selectedStore?.name || 'Unknown'),
+        cheapestStore: (() => {
+          const storeNames = result.items
+            .map(i => i.priceComparison?.bestPriceStore ?? i.priceComparison?.prices?.[0]?.storeName)
+            .filter((s): s is string => !!s);
+          if (storeNames.length === 0) return selectedStore?.name || 'Unknown';
+          // Find the most frequently occurring cheapest store
+          const freq = new Map<string, number>();
+          let maxFreq = 0, bestStoreFinal = storeNames[0];
+          for (const name of storeNames) {
+            const count = (freq.get(name) || 0) + 1;
+            freq.set(name, count);
+            if (count > maxFreq) { maxFreq = count; bestStoreFinal = name; }
+          }
+          return bestStoreFinal;
+        })(),
       });
 
       setCameraState('results');

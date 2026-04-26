@@ -10,9 +10,9 @@ export type StoreSelection = {
 };
 
 const AVAILABLE_STORES: StoreSelection[] = [
-  { id: 'walmart', name: 'Walmart', chain: 'walmart', logoColor: '#0071CE' },
-  { id: 'no-frills', name: 'No Frills', chain: 'no-frills', logoColor: '#00A651' },
-  { id: 'loblaws', name: 'Loblaws', chain: 'loblaws', logoColor: '#E31837' },
+  { id: 'nofrills-queenwest', name: 'No Frills', chain: 'no-frills', logoColor: '#00A651' },
+  { id: 'walmart-001', name: 'Walmart', chain: 'walmart', logoColor: '#0071CE' },
+  { id: 'loblaws-queenossington', name: 'Loblaws', chain: 'loblaws', logoColor: '#E31837' },
 ];
 
 interface RecentScan {
@@ -133,7 +133,7 @@ export const useStore = create<AppState>()(
         })),
 
       // Postal code
-      postalCode: '',
+      postalCode: 'M6H 1L9',
       setPostalCode: (code) => set({ postalCode: code }),
     }),
     {

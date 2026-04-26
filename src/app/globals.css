@@ -59,27 +59,84 @@
   animation: scanBeam 1.8s ease-in-out infinite;
 }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ─── Material Design 3 Theme Tokens ─────────────────────────────────── */
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: #f3faff;
+  --color-foreground: #071e27;
+  --color-surface: #f3faff;
+  --color-surface-bright: #f3faff;
+  --color-surface-dim: #c7dde9;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #e6f6ff;
+  --color-surface-container: #dbf1fe;
+  --color-surface-container-high: #d5ecf8;
+  --color-surface-container-highest: #cfe6f2;
+  --color-surface-variant: #cfe6f2;
+  --color-on-surface: #071e27;
+  --color-on-surface-variant: #41493e;
+  --color-inverse-surface: #1e333c;
+  --color-inverse-on-surface: #dff4ff;
+
+  --color-primary: #00450d;
+  --color-primary-container: #065f18;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #86d881;
+  --color-primary-fixed: #a3f69c;
+  --color-primary-fixed-dim: #88d982;
+  --color-on-primary-fixed: #002204;
+  --color-on-primary-fixed-variant: #005312;
+  --color-inverse-primary: #88d982;
+
+  --color-secondary: #005faf;
+  --color-secondary-container: #54a0fe;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-container: #003567;
+  --color-secondary-fixed: #d4e3ff;
+  --color-secondary-fixed-dim: #a5c8ff;
+  --color-on-secondary-fixed: #001c3a;
+  --color-on-secondary-fixed-variant: #004786;
+
+  --color-tertiary: #6b1d3d;
+  --color-tertiary-container: #883454;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #ffaec6;
+  --color-tertiary-fixed: #ffd9e2;
+  --color-tertiary-fixed-dim: #ffb1c8;
+  --color-on-tertiary-fixed: #3e001d;
+  --color-on-tertiary-fixed-variant: #7a2949;
+
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error: #ffffff;
+  --color-on-error-container: #93000a;
+
+  --color-outline: #717a6d;
+  --color-outline-variant: #c0c9bb;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-headline: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-label: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ─── Utility Classes ────────────────────────────────────────────────── */
+
+.glass-effect {
+  background: rgba(243, 250, 255, 0.7);
+  backdrop-filter: blur(16px);
+}
+
+.custom-gradient-cta {
+  background: linear-gradient(135deg, #00450d 0%, #065f18 100%);
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }

@@ -50,7 +50,7 @@ export const useStore = create<CartlyStore>()(
       // Actions
       // ========================
 
-      addScan: (scan: { imageUrl: string; itemCount: number; savings: number }) => {
+      addScan: (scan: { itemCount: number; savings: number }) => {
         const { scanHistory } = get();
         set({
           scanHistory: [

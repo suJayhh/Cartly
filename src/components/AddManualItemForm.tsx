@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { Plus, X } from 'lucide-react';
+
 import { useStore } from '@/store/useStore';
 
 /**
@@ -53,12 +53,12 @@ export function AddManualItemForm() {
       >
         {isOpen ? (
           <>
-            <X className="w-4 h-4" />
+            <span className="material-symbols-outlined text-lg">close</span>
             Cancel
           </>
         ) : (
           <>
-            <Plus className="w-4 h-4" />
+            <span className="material-symbols-outlined text-lg">add</span>
             Add Item Manually
           </>
         )}

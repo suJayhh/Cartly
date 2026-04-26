@@ -137,7 +137,6 @@ export interface ShoppingListItem {
   bestPrice?: number | null;
   bestStore?: string | null;
   savings?: number;
-  imageUrl?: string | null;
   flyerProofUrl?: string | null;
   flyerDeal?: boolean;
   isBestPrice?: boolean;
@@ -147,7 +146,6 @@ export interface ShoppingListItem {
 export interface UnmatchedItem {
   id: string;
   originalName: string;
-  scanImageUrl?: string | null;
   addedAt: Date;
 }
 
@@ -183,7 +181,7 @@ export interface CartlyStore {
   postalCode: string | null;
   location: Location | null;
   deviceId: string | null;
-  scanHistory: { imageUrl: string; itemCount: number; savings: number; date: string }[];
+  scanHistory: { itemCount: number; savings: number; date: string }[];
   
   // ---- Primary Actions ----
   setSelectedStore: (store: { id: string; name: string } | null) => void;
@@ -195,7 +193,7 @@ export interface CartlyStore {
   clearShoppingList: () => void;
   setPostalCode: (code: string | null) => void;
   setLocation: (location: Location | null) => void;
-  addScan: (scan: { imageUrl: string; itemCount: number; savings: number }) => void;
+  addScan: (scan: { itemCount: number; savings: number }) => void;
   addUnmatchedItem: (item: { originalName: string; suggestedName?: string }) => void;
   removeUnmatchedItem: (id: string) => void;
   clearUnmatchedItems: () => void;

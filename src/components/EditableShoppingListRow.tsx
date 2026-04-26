@@ -13,8 +13,7 @@ interface EditableShoppingListRowProps {
  * EditableShoppingListRow — renders a matched shopping list item with inline
  * editing capability for name, price, and quantity, plus delete functionality.
  *
- * Design matches the existing list/page.tsx card style (rounded-full, white bg,
- * match badge, savings info).
+ * Shows home-store price, target (cheapest) price, and a "View Flyer" button.
  */
 export function EditableShoppingListRow({ item }: EditableShoppingListRowProps) {
   const { editShoppingListItem, removeFromList } = useStore();
@@ -29,7 +28,8 @@ export function EditableShoppingListRow({ item }: EditableShoppingListRowProps) 
 
   const hasSavings = (item.savings ?? 0) > 0 && item.bestPrice != null;
   const bestStoreName = item.bestStore || 'Unknown';
-
+  // Cheapest price is always the bestPrice if available, otherwise the home price
+  const cheapestPrice = item.bestPrice ?? item.price;
   useEffect(() => {
     if (isEditing && nameRef.current) {
       nameRef.current.focus();
@@ -186,81 +186,89 @@ export function EditableShoppingListRow({ item }: EditableShoppingListRowProps) 
     );
   }
 
-  // Default view mode — matches list/page.tsx card style
+  // --- Default view mode ---
   return (
     <>
-      <article
-        className="bg-white rounded-full p-4 flex gap-4 items-center group transition-all duration-300 hover:shadow-md cursor-pointer"
-        role="button"
-        tabIndex={0}
-        onClick={() => setIsEditing(true)}
-        onKeyDown={(e) => { if (e.key === 'Enter') setIsEditing(true); }}
-      >
-        {/* Product Image */}
-        <div className="relative w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-[#e6f6ff] flex items-center justify-center">
-          <span className="material-symbols-outlined text-4xl text-slate-300">image</span>
-          {hasSavings && (
-            <div className="absolute top-1 left-1">
-              <span className="bg-[#a3f69c] text-[#002204] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-tight">Match</span>
-            </div>
-          )}
-        </div>
-
-        {/* Item Details */}
-        <div className="flex-grow flex flex-col gap-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <h3 className="font-['Inter'] font-semibold text-[#071e27] text-base truncate">{item.name}</h3>
-            {item.flyerProofUrl && (
-              <button
-                onClick={(e) => { e.stopPropagation(); handleViewFlyer(item.flyerProofUrl!); }}
-                className="flex-shrink-0 text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded-full hover:bg-blue-200 transition-colors"
-                title="View flyer proof"
-              >
-                📰
-              </button>
+      <div className="flex items-center gap-2 w-full">
+        {/* Card bubble — clickable to enter edit mode */}
+        <article
+          className="flex-1 bg-surface-container-lowest rounded-full p-5 flex items-center gap-4 group transition-all duration-300 hover:shadow-md cursor-pointer min-w-0"
+          role="button"
+          tabIndex={0}
+          onClick={() => setIsEditing(true)}
+          onKeyDown={(e) => { if (e.key === 'Enter') setIsEditing(true); }}
+        >
+          {/* Image Thumbnail */}
+          <div className="relative w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden bg-surface-container-high flex items-center justify-center">
+            <span className="material-symbols-outlined text-3xl text-outline">shopping_bag</span>
+            {item.bestStore && (
+              <div className="absolute top-1 left-1">
+                <span className="bg-primary-fixed text-on-primary-fixed text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-tight">
+                  Match
+                </span>
+              </div>
             )}
           </div>
-          {item.brand && (
-            <span className="text-xs text-slate-400">{item.brand}</span>
-          )}
-          <div className="flex items-center gap-3">
-            <div className="flex flex-col">
-              <span className="font-['Inter'] text-[10px] text-slate-400">Current</span>
-              <span className="font-['Inter'] text-sm font-medium">${item.price.toFixed(2)}</span>
-            </div>
-            <div className="h-6 w-px bg-[#c0c9bb] opacity-20"></div>
-            <div className="flex flex-col">
-              {hasSavings ? (
-                <>
-                  <span className="font-['Inter'] text-[10px] text-[#005faf] font-bold truncate max-w-[120px]">{bestStoreName}</span>
-                  <span className="font-['Inter'] text-sm font-bold text-[#00450d]">${item.bestPrice!.toFixed(2)}</span>
-                </>
-              ) : (
-                <>
-                  <span className="font-['Inter'] text-[10px] text-slate-400 italic">No matches</span>
-                  <span className="font-['Inter'] text-sm font-medium text-slate-400">—</span>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
 
-        {/* Right Side */}
-        <div className="flex flex-col items-end gap-1 flex-shrink-0">
-          {hasSavings && (
-            <span className="bg-[#a3f69c] text-[#002204] text-[10px] font-bold px-2 py-0.5 rounded-full">
-              Save ${(item.savings!).toFixed(2)}
-            </span>
-          )}
+          {/* Item Details */}
+          <div className="flex-grow flex flex-col gap-1.5 min-w-0">
+            {/* Product name */}
+            <h3 className="font-['Inter'] font-semibold text-on-surface text-base truncate">{item.name}</h3>
+
+            {/* Current price — "You pay" */}
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">You pay</span>
+              <span className={`text-sm font-medium ${hasSavings ? 'text-gray-400 line-through' : 'text-on-surface-variant'}`}>
+                ${item.price.toFixed(2)}
+              </span>
+            </div>
+
+            {/* Target price + savings */}
+            {hasSavings && item.bestPrice != null ? (
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-sm font-bold text-primary">
+                  Matched at ${item.bestPrice.toFixed(2)} @ {bestStoreName}
+                </span>
+                <span className="bg-primary-fixed text-on-primary-fixed text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap">
+                  Save ${(item.savings ?? 0).toFixed(2)}!
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Best price</span>
+                <span className="text-sm font-bold text-primary">${cheapestPrice.toFixed(2)}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Flyer Button — gradient circle */}
           <button
-            onClick={(e) => { e.stopPropagation(); removeFromList(item.id); }}
-            className="text-slate-300 hover:text-red-400 transition-colors"
-            title="Remove item"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (item.flyerProofUrl) {
+                handleViewFlyer(item.flyerProofUrl);
+              }
+            }}
+            className={`flex-shrink-0 p-3 rounded-full shadow-lg active:scale-90 transition-transform flex items-center justify-center ${
+              item.flyerProofUrl
+                ? 'bg-gradient-to-br from-[#00450d] to-[#065f18] text-white'
+                : 'bg-surface-container-highest text-on-surface-variant opacity-30 cursor-not-allowed'
+            }`}
+            title={item.flyerProofUrl ? 'View flyer deal' : 'Flyer link coming soon'}
           >
-            <span className="material-symbols-outlined text-xl">close</span>
+            <span className="material-symbols-outlined">menu_book</span>
           </button>
-        </div>
-      </article>
+        </article>
+
+        {/* Red X delete button outside the bubble */}
+        <button
+          onClick={() => removeFromList(item.id)}
+          className="flex-shrink-0 w-11 h-11 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-600 transition-colors shadow-sm active:scale-95"
+          title="Remove item"
+        >
+          <span className="material-symbols-outlined text-xl">close</span>
+        </button>
+      </div>
 
       {/* Flyer Modal */}
       <FlyerProofModal

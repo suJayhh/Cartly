@@ -2,7 +2,6 @@
 
 import { useStore } from '@/store/useStore';
 import { useMemo, useCallback, useState } from 'react';
-import { MapPin, Home, ShoppingCart, ChevronDown, ChevronUp } from 'lucide-react';
 import FlyerProofModal from '@/components/FlyerProofModal';
 
 /**
@@ -71,7 +70,7 @@ export function ShoppingListPanel() {
   if (!savingsBreakdown) {
     return (
       <div className="text-center py-16">
-        <ShoppingCart className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+        <span className="material-symbols-outlined text-6xl mx-auto mb-4 text-gray-400">shopping_cart</span>
         <p className="text-gray-500 text-lg font-medium">Your list is empty</p>
         <p className="text-gray-400 text-sm mt-1">Scan a receipt to start finding the best prices</p>
       </div>
@@ -81,56 +80,58 @@ export function ShoppingListPanel() {
   return (
     <div className="space-y-4">
       {/* Home vs. Away Summary Card */}
-      <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
+      <div className="bg-white border border-slate-100 rounded-xl p-4 shadow-sm">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider">
+          <h3 className="font-semibold text-sm text-slate-500 uppercase tracking-wider">
             Home vs. Away Savings
           </h3>
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="p-1 hover:bg-accent rounded-lg transition-colors"
+            className="p-1 hover:bg-slate-50 rounded-lg transition-colors"
           >
-            {collapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+            {collapsed
+              ? <span className="material-symbols-outlined text-lg">expand_more</span>
+              : <span className="material-symbols-outlined text-lg">expand_less</span>}
           </button>
         </div>
 
         {/* Savings Totals */}
         <div className="grid grid-cols-3 gap-3 mb-3">
-          <div className="bg-blue-50 dark:bg-blue-950/35 rounded-lg p-3 text-center">
+          <div className="bg-surface-container-low rounded-lg p-3 text-center">
             <div className="flex items-center justify-center gap-1 mb-1">
-              <Home className="w-3.5 h-3.5 text-blue-500" />
-              <span className="text-xs font-medium text-blue-700 dark:text-blue-400">Home</span>
+              <span className="material-symbols-outlined text-sm text-secondary">home</span>
+              <span className="text-xs font-medium text-secondary">Home</span>
             </div>
-            <p className="text-xl font-bold text-blue-900 dark:text-blue-100">
+            <p className="text-xl font-bold text-on-surface">
               ${savingsBreakdown.homeTotal.toFixed(2)}
             </p>
-            <p className="text-xs text-blue-600 dark:text-blue-500 mt-0.5">
+            <p className="text-xs text-on-surface-variant mt-0.5">
               @ {selectedStore?.name || 'Selected'}
             </p>
           </div>
 
-          <div className="bg-green-50 dark:bg-green-950/35 rounded-lg p-3 text-center">
+          <div className="bg-primary-fixed/20 rounded-lg p-3 text-center">
             <div className="flex items-center justify-center gap-1 mb-1">
-              <MapPin className="w-3.5 h-3.5 text-green-500" />
-              <span className="text-xs font-medium text-green-700 dark:text-green-400">Away</span>
+              <span className="material-symbols-outlined text-sm text-primary">location_on</span>
+              <span className="text-xs font-medium text-primary">Away</span>
             </div>
-            <p className="text-xl font-bold text-green-900 dark:text-green-100">
+            <p className="text-xl font-bold text-primary">
               ${savingsBreakdown.awayTotal.toFixed(2)}
             </p>
-            <p className="text-xs text-green-600 dark:text-green-500 mt-0.5">
+            <p className="text-xs text-primary/70 mt-0.5">
               Cheapest stores
             </p>
           </div>
 
-          <div className="bg-emerald-50 dark:bg-emerald-950/35 rounded-lg p-3 text-center">
+          <div className="bg-primary-fixed-dim/20 rounded-lg p-3 text-center">
             <div className="flex items-center justify-center gap-1 mb-1">
               <span className="text-sm">💰</span>
-              <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">Save</span>
+              <span className="text-xs font-medium text-primary">Save</span>
             </div>
-            <p className="text-xl font-bold text-emerald-900 dark:text-emerald-100">
+            <p className="text-xl font-bold text-primary">
               ${savingsBreakdown.totalSavings.toFixed(2)}
             </p>
-            <p className="text-xs text-emerald-600 dark:text-emerald-500 mt-0.5">
+            <p className="text-xs text-primary/70 mt-0.5">
               {savingsBreakdown.savingsPercentage}% off
             </p>
           </div>
@@ -144,16 +145,16 @@ export function ShoppingListPanel() {
                 key={item.id}
                 className={`flex items-center justify-between text-sm px-3 py-2 rounded-lg transition-colors ${
                   item.saving > 0
-                    ? 'bg-green-50/60 dark:bg-green-900/10'
-                    : 'bg-gray-50/60 dark:bg-gray-800/10'
+                    ? 'bg-primary-fixed/10'
+                    : 'bg-surface-container-low/50'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <span className="text-gray-700 dark:text-gray-200 truncate">{item.name}</span>
+                  <span className="text-on-surface truncate">{item.name}</span>
                   {item.flyerProofUrl && (
                     <button
                       onClick={() => handleViewFlyer(item.flyerProofUrl!)}
-                      className="flex-shrink-0 text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded-full hover:bg-blue-200 transition-colors"
+                      className="flex-shrink-0 text-xs bg-secondary-fixed text-secondary px-1.5 py-0.5 rounded-full hover:bg-secondary-fixed-dim transition-colors"
                       title="View flyer proof"
                     >
                       📰
@@ -161,15 +162,15 @@ export function ShoppingListPanel() {
                   )}
                 </div>
                 <div className="flex items-center gap-2 text-xs flex-shrink-0">
-                  <span className="text-gray-500 dark:text-gray-400">
+                  <span className="text-on-surface-variant">
                     ${item.homePrice.toFixed(2)}
                   </span>
-                  <span className="text-gray-400">→</span>
-                  <span className="text-green-700 dark:text-green-400 font-medium">
+                  <span className="text-on-surface-variant">→</span>
+                  <span className="text-primary font-medium">
                     ${item.awayPrice.toFixed(2)}
                   </span>
                   {item.saving > 0 && (
-                    <span className="text-green-600 dark:text-green-500 font-semibold">
+                    <span className="text-primary font-semibold">
                       (-${item.saving.toFixed(2)})
                     </span>
                   )}
@@ -182,7 +183,7 @@ export function ShoppingListPanel() {
         {/* Clear List */}
         <button
           onClick={() => clearList()}
-          className="w-full mt-3 text-sm text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium bg-red-50 dark:bg-red-950/25 hover:bg-red-100 dark:hover:bg-red-950/45 rounded-lg py-2 transition-colors"
+          className="w-full mt-3 text-sm text-error hover:text-red-700 font-medium bg-error-container hover:bg-red-100 rounded-lg py-2 transition-colors"
         >
           Clear List
         </button>
@@ -190,20 +191,20 @@ export function ShoppingListPanel() {
 
       {/* Unmatched Items */}
       {unmatchedItems.length > 0 && (
-        <div className="bg-amber-50 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/40 rounded-xl p-4">
-          <h4 className="font-semibold text-sm text-amber-800 dark:text-amber-300 mb-2">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+          <h4 className="font-semibold text-sm text-amber-800 mb-2">
             Unmatched Items ({unmatchedItems.length})
           </h4>
           <ul className="space-y-1">
             {unmatchedItems.map((item) => (
               <li
                 key={item.id}
-                className="flex items-center justify-between text-sm text-amber-700 dark:text-amber-400"
+                className="flex items-center justify-between text-sm text-amber-700"
               >
                 <span>{item.originalName}</span>
                 <button
                   onClick={() => removeFromList(item.id)}
-                  className="text-xs text-amber-600 hover:text-amber-800 dark:hover:text-amber-200 underline"
+                  className="text-xs text-amber-600 hover:text-amber-800 underline"
                 >
                   Remove
                 </button>

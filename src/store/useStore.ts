@@ -17,7 +17,6 @@ const AVAILABLE_STORES: StoreSelection[] = [
 
 interface RecentScan {
   id: string;
-  imageUrl: string;
   itemCount: number;
   savings: number;
   createdAt: Date;
@@ -139,6 +138,22 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'cartly-storage-v2',
+      // Strip any large data from persisted state to avoid QuotaExceededError.
+      partialize: (state) => ({
+        selectedStore: state.selectedStore,
+        shoppingList: state.shoppingList.map((item) => {
+          // Safely strip any known large fields regardless of type
+          const { flyerProofUrl, ...rest } = item as any;
+          return rest;
+        }),
+        unmatchedItems: state.unmatchedItems,
+        recentScans: state.recentScans.slice(0, 10),
+        postalCode: state.postalCode,
+      }),
+      // Handle write failures gracefully — fall back to in-memory
+      writeFailHandler: (error) => {
+        console.warn('[cartly-storage] localStorage write failed, continuing in memory-only mode:', error);
+      },
     }
   )
 );

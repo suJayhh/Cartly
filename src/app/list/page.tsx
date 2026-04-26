@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ClipboardList, AlertCircle, Plus } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import { EmptyState } from '@/components/EmptyState';
 import { useStore } from '@/store/useStore';
@@ -34,11 +33,13 @@ export default function ListPage() {
         <div className="flex items-center gap-3">
           <div className="relative group">
             <button className="flex items-center gap-2 bg-[#dbf1fe] rounded-full pl-2 pr-3 py-1.5 hover:bg-[#cfe6f2] transition-colors active:scale-95 border border-[#c0c9bb]/30">
-              <div className="w-7 h-7 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-sm">
-                <img alt="Loblaws" className="w-5 h-5 object-contain"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqJie2Bn_XjukuB5e6wrr2SbphY1hS_zEJOCAXOIv2a3tN356PUrHF3ISHsGsebWmLDhuIQPVhK-8n4HrqAWPAvBztQva4hxdUUDQx6kEuRLAMArcuV-XrkuICS8zijqhm0tMM4J9EJngW_Ay5dXMd3wB1LDxnpvgMkTJ4Esc_hGgstadXAPBGTsjoHY4_0qCLQmX9elxy2hv4CNIhv-BMQ4B_4ghWA1_Q4gz66-51GxslgrNaBMPT7-wbkJPeXwtCuOH_TqqHc9iq" />
+              <div
+                className="w-7 h-7 rounded-full flex items-center justify-center overflow-hidden shadow-sm"
+                style={{ backgroundColor: selectedStore?.logoColor || '#0071CE' }}
+              >
+                <span className="text-white text-xs font-bold">{(selectedStore?.name || 'Loblaws')[0]}</span>
               </div>
-              <span className="font-['Plus_Jakarta_Sans'] font-bold text-sm text-green-900">Loblaws</span>
+              <span className="font-['Plus_Jakarta_Sans'] font-bold text-sm text-green-900">{selectedStore?.name || 'Loblaws'}</span>
               <span className="material-symbols-outlined text-sm leading-none">keyboard_arrow_down</span>
             </button>
           </div>
@@ -47,7 +48,7 @@ export default function ListPage() {
             <span className="text-[10px] font-bold text-[#41493e] uppercase tracking-wider">Richmond Hill, ON</span>
           </div>
           <h1 className="hidden sm:block font-['Plus_Jakarta_Sans'] font-bold tracking-tight text-xl text-green-900 dark:text-green-500">
-            Aisle Insight</h1>
+            Cartly</h1>
         </div>
         <div className="flex items-center gap-2">
           {hasAnyItems && (
@@ -91,7 +92,7 @@ export default function ListPage() {
         {!hasAnyItems && (
           <div className="animate-fadeIn">
             <EmptyState
-              icon={ClipboardList}
+              icon="clipboard"
               title="Your List is Empty"
               description="Start by scanning your cart or adding products manually."
               action={{ label: 'Start Scanning', href: '/scan' }}
@@ -116,7 +117,7 @@ export default function ListPage() {
           <div className="mt-8">
             <div className="flex items-center justify-between mb-3 px-1">
               <div className="flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-amber-500" />
+                <span className="material-symbols-outlined text-amber-500">warning</span>
                 <h2 className="font-semibold text-sm text-gray-500 uppercase tracking-wider">
                   Items Not Found in Database ({unmatchedItems.length})
                 </h2>
@@ -135,7 +136,7 @@ export default function ListPage() {
                   className="bg-white/60 rounded-full p-3 flex gap-3 items-center opacity-75"
                 >
                   <div className="w-12 h-12 flex-shrink-0 rounded-xl bg-gray-100 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-2xl text-gray-300">image</span>
+                    <span className="material-symbols-outlined text-2xl text-gray-300">shopping_bag</span>
                   </div>
                   <div className="flex-grow flex flex-col gap-0.5 min-w-0">
                     <h3 className="font-medium text-gray-500 text-sm truncate italic">

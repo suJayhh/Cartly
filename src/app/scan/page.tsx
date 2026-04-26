@@ -1,7 +1,6 @@
 'use client';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Camera, Loader2, X, ArrowRight, RefreshCw } from 'lucide-react';
 import Navigation from '@/components/Navigation';
 import { ScanningLoader } from '@/components/ScanningLoader';
 import { useStore } from '@/store/useStore';
@@ -233,7 +232,6 @@ export default function ScanPage() {
             bestPrice: item.match.bestPrice ?? null,
             bestStore: item.match.bestStore ?? null,
             savings: savingsFromServer,
-            imageUrl: dataUri,
             flyerProofUrl: item.priceComparison?.flyerProofUrl ?? null,
             flyerDeal: item.priceComparison?.isFlyerDeal ?? false,
             isBestPrice: item.priceComparison?.isBestPrice ?? false,
@@ -245,7 +243,6 @@ export default function ScanPage() {
           const unmatchedItem: UnmatchedItem = {
             id: `unmatched-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
             originalName: item.ocrText,
-            scanImageUrl: dataUri,
             addedAt: new Date(),
           };
           addUnmatchedItem(unmatchedItem);
@@ -257,7 +254,6 @@ export default function ScanPage() {
 
       // Record scan in history
       addScan({
-        imageUrl: dataUri,
         itemCount: result.summary.matchedCount,
         savings: finalSavings,
       });
@@ -413,7 +409,7 @@ export default function ScanPage() {
         {cameraState === 'error' && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/80 px-6 text-center">
             <div className="w-16 h-16 rounded-full bg-red-500/20 flex items-center justify-center mb-4">
-              <Camera className="w-8 h-8 text-red-500" />
+              <span className="material-symbols-outlined text-4xl text-red-500">camera_alt</span>
             </div>
             {cameraErrorReason === 'denied' ? (
               <>
@@ -486,7 +482,7 @@ export default function ScanPage() {
                 onClick={handleDismissDebug}
                 className="p-1.5 rounded-full hover:bg-white/10 transition-colors"
               >
-                <X className="w-5 h-5" />
+                <span className="material-symbols-outlined text-xl">close</span>
               </button>
             </div>
 
@@ -546,14 +542,14 @@ export default function ScanPage() {
                   onClick={handleContinueToList}
                   className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-[#00450d] to-[#065f18] text-white py-3 rounded-xl font-semibold active:scale-[0.98] transition-transform"
                 >
-                  Continue to List <ArrowRight className="w-4 h-4" />
+                  Continue to List <span className="material-symbols-outlined text-base">arrow_forward</span>
                 </button>
               )}
               <button
                 onClick={handleTryAgain}
                 className={`${scanDebug.success ? 'flex-1' : 'flex-1'} flex items-center justify-center gap-2 bg-white/10 text-white py-3 rounded-xl font-medium active:scale-[0.98] transition-colors hover:bg-white/20`}
               >
-                <RefreshCw className="w-4 h-4" />
+                <span className="material-symbols-outlined text-base">refresh</span>
                 {scanDebug.success ? 'Try Again' : 'Retry Scan'}
               </button>
             </div>
@@ -570,7 +566,7 @@ export default function ScanPage() {
                 disabled={cameraState !== 'active'}
                 className="relative bg-gradient-to-br from-[#00450d] to-[#065f18] h-20 w-20 rounded-full flex items-center justify-center border-4 border-white shadow-2xl active:scale-95 transition-all duration-150 disabled:opacity-50"
               >
-                <Camera className="text-white w-8 h-8" fill="currentColor" />
+                <span className="material-symbols-outlined text-white text-4xl">photo_camera</span>
               </button>
             </div>
           </div>

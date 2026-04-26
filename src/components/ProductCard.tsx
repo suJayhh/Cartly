@@ -34,13 +34,9 @@ export default function ProductCard({ product, showCompare = false, compact = fa
         <div className="flex items-center gap-3 rounded-lg bg-white p-3 shadow-sm border border-gray-100">
           {/* Product Image Placeholder */}
           <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100">
-            {product.imageUrl ? (
-              <img src={product.imageUrl} alt={product.name} className="h-full w-full object-cover rounded-lg" />
-            ) : (
               <svg className="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
-            )}
           </div>
 
           {/* Product Info */}
@@ -112,19 +108,11 @@ export default function ProductCard({ product, showCompare = false, compact = fa
 
         {/* Product Image */}
         <div className="relative h-32 w-full bg-gray-100">
-          {product.imageUrl ? (
-            <img
-              src={product.imageUrl}
-              alt={product.name}
-              className="h-full w-full object-cover"
-            />
-          ) : (
             <div className="flex h-full w-full items-center justify-center">
               <svg className="h-12 w-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
             </div>
-          )}
           {/* Flyer Deal Badge */}
           {product.flyerDeal && (
             <div className="absolute top-2 right-2 bg-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">

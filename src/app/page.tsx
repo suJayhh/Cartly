@@ -60,7 +60,7 @@ export default function Home() {
                 </button>
                 <div className="flex flex-col">
                     <h1 className="text-xl font-bold text-[#1B5E20] dark:text-[#88d982] font-['Plus_Jakarta_Sans'] tracking-tight">
-                        Aisle Insight</h1>
+                                                Cartly</h1>
                     <p className="text-[10px] text-[#1B5E20]/70 font-medium leading-none mt-0.5 tracking-wide">Richmond Hill,
                         ON</p>
                 </div>

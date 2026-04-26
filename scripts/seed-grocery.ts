@@ -12,6 +12,7 @@ interface GroceryEssential {
   upc: string;
   normalized_name: string;
   brand: string | null;
+  generic_name?: string;
   category: string;
   standard_unit: string;
   store_prices: Record<string, number>;
@@ -53,7 +54,7 @@ async function seedGrocery() {
       if (!existing.category || existing.category === "") {
         await db
           .update(schema.products)
-          .set({ category: item.category, brand: item.brand || existing.brand, standardUnit: item.standard_unit })
+          .set({ category: item.category, brand: item.brand || existing.brand, genericName: item.generic_name || existing.genericName, standardUnit: item.standard_unit })
           .where(eq(schema.products.id, productId));
         console.log(`  🔄 Updated category for: ${item.normalized_name}`);
       }
@@ -66,6 +67,7 @@ async function seedGrocery() {
       upc: item.upc,
       normalizedName: item.normalized_name,
       brand: item.brand,
+      genericName: item.generic_name || null,
       standardUnit: item.standard_unit,
       category: item.category,
       createdAt: now,

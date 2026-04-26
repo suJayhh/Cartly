@@ -17,7 +17,7 @@ const migrationFiles = fs.readdirSync(migrationsDir).filter(f => f.endsWith('.sq
 console.log(`Found ${migrationFiles.length} migration files to apply...`);
 
 // Connect and execute migrations
-const sqlite = new Database(dbPath, { create: true });
+const sqlite = new Database(dbPath, { create: true } as any);
 
 sqlite.pragma("journal_mode = WAL");
 sqlite.pragma("foreign_keys = ON");

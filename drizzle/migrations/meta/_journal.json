@@ -23,5 +23,13 @@
       "tag": "0002_stores_location",
       "breakpoints": true
     }
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1745600000000,
+      "tag": "0003_generic_name",
+      "breakpoints": true
+    }
   ]
 }

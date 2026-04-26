@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, type PersistOptions } from 'zustand/middleware';
 import type { ShoppingListItem, UnmatchedItem } from '@/lib/types';
 
 export type StoreSelection = {
@@ -143,7 +143,7 @@ export const useStore = create<AppState>()(
         selectedStore: state.selectedStore,
         shoppingList: state.shoppingList.map((item) => {
           // Safely strip any known large fields regardless of type
-          const { flyerProofUrl, ...rest } = item as any;
+          const { flyerProofUrl, ...rest } = item as { flyerProofUrl?: unknown };
           return rest;
         }),
         unmatchedItems: state.unmatchedItems,
@@ -151,10 +151,10 @@ export const useStore = create<AppState>()(
         postalCode: state.postalCode,
       }),
       // Handle write failures gracefully — fall back to in-memory
-      writeFailHandler: (error) => {
+      writeFailHandler: (error: unknown) => {
         console.warn('[cartly-storage] localStorage write failed, continuing in memory-only mode:', error);
       },
-    }
+    } as PersistOptions<AppState, { selectedStore: StoreSelection; shoppingList: Record<string, unknown>[]; unmatchedItems: UnmatchedItem[]; recentScans: RecentScan[]; postalCode: string; }>
   )
 );
 

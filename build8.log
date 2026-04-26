@@ -1,0 +1,24 @@
+﻿   Γû▓ Next.js 15.0.3
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+node.exe : Failed to compile.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Failed to compile.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+./src/app/api/scan/resolve-match/route.ts
+Module not found: Can't resolve '@/lib/services/pricing'
+
+https://nextjs.org/docs/messages/module-not-found
+
+./src/app/api/scan/resolve-match/route.ts
+Module not found: Can't resolve '@/lib/savings'
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+> Build failed because of webpack errors

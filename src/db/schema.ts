@@ -23,6 +23,7 @@ export const products = sqliteTable("products", {
   id: text("id").primaryKey(),
   upc: text("upc").notNull().unique(),
   normalizedName: text("normalized_name").notNull(),
+  genericName: text("generic_name"), // e.g., "peanut butter creamy" (product type without brand)
   brand: text("brand"),
   category: text("category"), // e.g., 'produce', 'dairy', 'pantry'
   standardUnit: text("standard_unit").notNull(), // e.g., '100g', '100ml', 'each', '12-count'

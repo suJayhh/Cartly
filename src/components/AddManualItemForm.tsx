@@ -10,7 +10,8 @@ import { useStore } from '@/store/useStore';
  * Uses the addManualItem store method which also generates aliases for matching.
  */
 export function AddManualItemForm() {
-  const addManualItem = useStore((state) => (state as any).addManualItem);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const addManualItem = useStore((state: any) => state.addManualItem) as (args: { name: string; price?: number; quantity?: number }) => void;
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
@@ -27,11 +28,10 @@ export function AddManualItemForm() {
 
       if (isNaN(parsedPrice) || parsedPrice <= 0) return;
 
-      addManualItem?.({
+      addManualItem({
         name: name.trim(),
         price: parsedPrice,
         quantity: isNaN(parsedQty) || parsedQty < 1 ? 1 : parsedQty,
-        store: store.trim() || undefined,
       });
 
       // Reset form

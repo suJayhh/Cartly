@@ -26,6 +26,7 @@ export interface FuzzySearchResult {
   id: string;
   name: string;
   brand: string;
+  genericName?: string;
   score: number;
 }
 
@@ -131,6 +132,24 @@ function getSizeScore(size: string | undefined, standardUnit: string | undefined
   return 0;
 }
 
+/**
+ * Compute a boost when the product's genericName matches the query text.
+ * Generic names represent the product category/type (e.g., "cola", "peanut butter").
+ * A high-scoring generic name match strongly signals a correct product match,
+ * even when the brand differs.
+ */
+function getGenericNameScore(query: string, genericName: string): number {
+  if (!genericName) return 0;
+
+  const similarity = getSimilarityScore(query, genericName);
+  
+  // Boost if generic name is a strong match — helps store-brand/no-name products
+  if (similarity >= 85) return 12;  // Very strong match → full boost
+  if (similarity >= 70) return 8;   // Good match → moderate boost
+  if (similarity >= 50) return 4;   // Partial match → small boost
+  return 0;
+}
+
 interface ParsedSize {
   value: number;
   category: 'weight' | 'volume' | 'count' | 'unknown';
@@ -190,21 +209,24 @@ export async function fuzzySearchProducts(
       id: products.id,
       name: products.normalizedName,
       brand: products.brand,
+      genericName: products.genericName,
       standardUnit: products.standardUnit,
     })
     .from(products)
     .where(conditions.length > 0 ? and(...conditions) : undefined);
 
-  // Score each product against the query text, then apply size boost
+  // Score each product against the query text, then apply size boost and generic name boost
   const scored = allProducts.map(p => {
     const textScore = getSimilarityScore(query, `${p.brand || ''} ${p.name}`);
     const sizeBoost = getSizeScore(options?.size, p.standardUnit);
-    const finalScore = Math.min(100, textScore + sizeBoost);
+    const genericBoost = getGenericNameScore(query, p.genericName || '');
+    const finalScore = Math.min(100, textScore + sizeBoost + genericBoost);
 
     return {
       id: p.id,
       name: p.name,
       brand: p.brand || '',
+      genericName: p.genericName || undefined,
       score: finalScore,
     };
   });

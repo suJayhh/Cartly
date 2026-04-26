@@ -37,6 +37,8 @@ export interface ProductMatch {
   productName?: string;
   /** Matched product brand */
   brand?: string;
+  /** Generic/description name for category matching */
+  genericName?: string | null;
   /** Confidence score 0-100 */
   confidence: number;
   /** Which strategy produced the match */
@@ -68,6 +70,7 @@ async function matchByUPC(upc: string): Promise<ProductMatch | null> {
     productId: product.id,
     productName: product.normalizedName || product.upc || 'Unknown',
     brand: product.brand || undefined,
+    genericName: product.genericName,
     confidence: 100,
     strategy: 'upc',
     standardUnit: product.standardUnit,
@@ -141,9 +144,9 @@ function parseGeminiResponse(text: string, maxIndex: number): GeminiMatchRespons
 }
 
 /** Build the Gemini matching prompt with strict criteria */
-function buildGeminiMatchingPrompt(rawText: string, candidates: Array<{id: string; name: string; brand: string; score: number}>): string {
+function buildGeminiMatchingPrompt(rawText: string, candidates: Array<{id: string; name: string; brand: string; genericName?: string; score: number}>): string {
   const candidateList = candidates
-    .map((c, i) => `${i + 1}. [${c.brand}] ${c.name} | ID: ${c.id} | base score: ${Math.round(c.score)}`)
+    .map((c, i) => `${i + 1}. [${c.brand}] ${c.name}${c.genericName ? ` | generic: "${c.genericName}"` : ''} | ID: ${c.id} | base score: ${Math.round(c.score)}`)
     .join('\n');
 
   return `You are a grocery product matching assistant. Match the OCR text from a receipt or product label to the correct product from the candidate list.
@@ -151,6 +154,7 @@ function buildGeminiMatchingPrompt(rawText: string, candidates: Array<{id: strin
 **Matching Criteria (ALL must align for a valid match):**
 - Product name/type: e.g., "Tylenol Extra Strength" must match "Tylenol Extra Strength Caplets", NOT "Tylenol PM"
 - Brand: Must be exact or common abbreviation (e.g., "PC" = "President's Choice")
+- **Generic description**: If the OCR text matches the product's generic description (e.g., "cola", "peanut butter"), that is a strong match signal — especially for store-brand items
 - Size/weight: Close match (e.g., "500ml" ≈ "500 mL", "1kg" ≠ "500g")
 - Variant: e.g., "Extra Strength" ≠ "Regular", "Organic" ≠ "Conventional"
 - If OCR text is ambiguous (e.g., just "Tylenol"), choose the most common/default variant
@@ -192,14 +196,13 @@ async function matchByGemini(
 
   try {
     // First, get candidate products from fuzzy search with low threshold,
-    // scoped by category when available
+    // scoped by category when available — includes genericName for prompt
     const candidates = await fuzzySearchProducts(rawText, 5, { category, size });
 
     if (candidates.length === 0) return null;
 
     const prompt = buildGeminiMatchingPrompt(rawText, candidates);
 
-    let data: any;
     let retries = 0;
 
     while (retries <= MAX_RETRIES) {
@@ -220,7 +223,7 @@ async function matchByGemini(
         return null;
       }
 
-      data = await response.json();
+      const data: { candidates?: { content?: { parts?: { text?: string }[] } }[] } = await response.json();
       const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
 
       const parsed = parseGeminiResponse(text, candidates.length);

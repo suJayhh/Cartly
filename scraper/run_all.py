@@ -30,6 +30,9 @@ SCRAPERS = {
     "loblaws": "loblaws_scraper.py",
 }
 
+# All scrapers now use the shared ScraperBase from scraper_base.py
+# and brand_dict.py for automatic brand/generic_name extraction.
+
 def ensure_data_dir():
     """Create data directory if it doesn't exist."""
     DATA_DIR.mkdir(exist_ok=True)

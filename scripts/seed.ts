@@ -13,6 +13,7 @@ interface FlyerItem {
   item_id: string;
   name: string;
   brand: string;
+  generic_name?: string;
   price: number | null;
   image_url: string | null;
   valid_to: string;
@@ -358,6 +359,7 @@ async function seed() {
     name: string;
     normalizedName: string;
     brand: string | null;
+    genericName: string | null;
     standardUnit: string;
     upc: string;
   }
@@ -376,6 +378,7 @@ async function seed() {
           name: item.name,
           normalizedName: item.name.toLowerCase().replace(/[^a-z0-9]/g, ''),
           brand: item.brand || null,
+          genericName: item.generic_name || null,
           standardUnit: item.standard_unit || "each",
           upc,
         });
@@ -391,6 +394,7 @@ async function seed() {
     upc: p.upc,
     normalizedName: p.normalizedName,
     brand: p.brand,
+    genericName: p.genericName,
     standardUnit: p.standardUnit,
     category: detectCategory(p.normalizedName),
     createdAt: now,

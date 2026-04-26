@@ -26,6 +26,8 @@ interface ExtractedItemWithMatch {
   priceComparison?: ProductPriceComparison | null;
   /** Savings analysis (only present if matched and home store known) */
   savings?: SavingsResult | null;
+  /** Generic name / category descriptor for the matched product */
+  genericName?: string | null;
 }
 
 interface AnalyzeImageResult {
@@ -98,7 +100,7 @@ export async function POST(request: NextRequest) {
       match = await matchProduct({ rawText, category: item.category, size: item.size });
     } catch (matchError) {
       console.error(`[scan/analyze-image] Matching failed for "${rawText}":`, matchError);
-      match = { matched: false, confidence: 0, strategy: 'none', rawText, productName: rawText };
+      match = { matched: false, confidence: 0, strategy: 'none', productName: rawText };
     }
 
     const matchedItem: ExtractedItemWithMatch = {
@@ -107,6 +109,7 @@ export async function POST(request: NextRequest) {
       size: item.size,
       category: item.category,
       match,
+      genericName: match.genericName,
     };
 
     // Step 3: Get prices for matched products

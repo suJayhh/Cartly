@@ -16,6 +16,7 @@ export interface Product {
   id: string;
   upc: string | null;
   normalizedName: string | null;
+  genericName: string | null;
   brand: string | null;
   category: string | null;
   standardUnit: string | null;

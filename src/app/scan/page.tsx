@@ -3,8 +3,9 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Navigation from '@/components/Navigation';
 import { ScanningLoader } from '@/components/ScanningLoader';
+import ScanResultsPanel from '@/components/ScanResultsPanel';
 import { useStore } from '@/store/useStore';
-import type { ShoppingListItem, UnmatchedItem } from '@/lib/types';
+import type { UnmatchedItem } from '@/lib/types';
 
 /**
  * Response shape from /api/scan/analyze-image
@@ -15,11 +16,13 @@ interface ServerAnalyzeResult {
     brand?: string;
     size?: string;
     category?: string;
+    genericName?: string | null;
     match: {
       matched: boolean;
       productId?: string;
       productName?: string;
       brand?: string | null;
+      genericName?: string | null;
       confidence: number;
       strategy: string;
       bestPrice?: number | null;
@@ -66,25 +69,55 @@ interface ServerAnalyzeResult {
   error?: string;
 }
 
+/** MatchedItem shape for ScanResultsPanel */
+interface PanelMatchedItem {
+  originalText: string;
+  productName: string;
+  brand: string | null;
+  genericName: string | null;
+  confidence: number;
+  priceA: number | null;
+  storeALabel: string;
+  priceB: number | null;
+  storeBLabel: string;
+  savings: number | null;
+  cheaper: 'A' | 'B' | 'same' | null;
+}
+
+/** UnmatchedItem shape for ScanResultsPanel */
+interface PanelUnmatchedItem {
+  originalText: string;
+}
+
+/** Product search result from API */
+interface SearchProduct {
+  id: string;
+  name: string;
+  brand: string | null;
+  genericName: string | null;
+  score: number;
+}
+
 export default function ScanPage() {
   const router = useRouter();
-  const { selectedStore, addScan, addToList, addUnmatchedItem } = useStore();
+  const { selectedStore, addScan, addToList, addUnmatchedItem, removeUnmatchedItem } = useStore();
 
   const [isClient, setIsClient] = useState(false);
-  const [cameraState, setCameraState] = useState<'idle' | 'starting' | 'active' | 'analyzing' | 'error'>('idle');
+  const [cameraState, setCameraState] = useState<'idle' | 'starting' | 'active' | 'analyzing' | 'error' | 'results'>('idle');
   const [cameraErrorReason, setCameraErrorReason] = useState<'denied' | 'notfound' | 'unknown' | null>(null);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
 
-  // Debug state
-  const [scanDebug, setScanDebug] = useState<{
-    success: boolean;
+  // Resolve state: store unmatched OCR texts with their local IDs
+  const serverUnmatchedRef = useRef<{ ocrText: string; localId: string }[]>([]);
+
+  // Results panel data
+  const [panelMatched, setPanelMatched] = useState<PanelMatchedItem[]>([]);
+  const [panelUnmatched, setPanelUnmatched] = useState<PanelUnmatchedItem[]>([]);
+  const [panelSummary, setPanelSummary] = useState<{
+    totalItems: number;
     matchedCount: number;
-    totalDetected: number;
-    unmatchedCount: number;
     totalSavings: number;
-    warnings: string[];
-    error: string | null;
-    items: { name: string; matched: boolean; productName?: string; confidence: number }[];
+    cheapestStore: string;
   } | null>(null);
 
   // Auto-dismiss timer
@@ -184,7 +217,7 @@ export default function ScanPage() {
    */
   const processImage = useCallback(async (dataUri: string) => {
     setCameraState('analyzing');
-    setScanDebug(null);
+    serverUnmatchedRef.current = [];
 
     try {
       const response = await fetch('/api/scan/analyze-image', {
@@ -200,29 +233,21 @@ export default function ScanPage() {
 
       if (!response.ok) {
         console.error('[scan] Server error:', result.error || result);
-        setScanDebug({
-          success: false,
-          matchedCount: 0,
-          totalDetected: 0,
-          unmatchedCount: 0,
-          totalSavings: 0,
-          warnings: Array.isArray(result.warnings) ? result.warnings : [],
-          error: result.error || `Server returned ${response.status}`,
-          items: [],
-        });
+        setCameraState('error');
         return;
       }
 
-      // Map server response to ShoppingListItem and add each matched item
+      // Build resolution data: keep track of unmatched items
+      const unmatchedRefs: { ocrText: string; localId: string }[] = [];
+
       let totalSavings = 0;
 
       for (const item of result.items) {
         if (item.match.matched && item.match.productId) {
-          // Determine price info
           const priceFromComparison = item.priceComparison?.price ?? item.match.bestPrice ?? 0;
           const savingsFromServer = item.savings?.amount ?? item.match.savings ?? 0;
 
-          const listItem: ShoppingListItem = {
+          const listItem = {
             id: item.match.productId,
             name: item.match.productName || item.ocrText,
             brand: item.brand || item.match.brand || null,
@@ -239,53 +264,81 @@ export default function ScanPage() {
           addToList(listItem);
           totalSavings += savingsFromServer;
         } else {
-          // Track unmatched items
-          const unmatchedItem: UnmatchedItem = {
-            id: `unmatched-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          const localId = `unmatched-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+          unmatchedRefs.push({ ocrText: item.ocrText, localId });
+          addUnmatchedItem({
+            id: localId,
             originalName: item.ocrText,
             addedAt: new Date(),
-          };
-          addUnmatchedItem(unmatchedItem);
+          });
         }
       }
 
-      // Use cart-level savings if available from server
+      serverUnmatchedRef.current = unmatchedRefs;
+
       const finalSavings = result.cartSummary?.totalSavings ?? totalSavings;
 
-      // Record scan in history
       addScan({
         itemCount: result.summary.matchedCount,
         savings: finalSavings,
       });
 
-      // Populate debug info for user visibility
-      setScanDebug({
-        success: result.summary.matchedCount > 0,
+      // Determine store labels from price comparisons
+      const storeALabel = result.items.find(i => i.priceComparison?.storeName)?.priceComparison?.storeName ?? 'Store A';
+      const storeBLabel = 'Other';
+
+      // Build panel data
+      const matched: PanelMatchedItem[] = result.items
+        .filter(i => i.match.matched && i.match.productId)
+        .map(i => {
+          const comp = i.priceComparison;
+          const homePrice = i.savings?.homeStorePrice ?? comp?.price ?? null;
+          const bestPriceVal = i.savings?.bestPrice ?? null;
+          const bestStoreName = i.savings?.bestPriceStore ?? comp?.storeName ?? null;
+          const savingsAmt = i.savings?.amount ?? i.match.savings ?? null;
+
+          let cheaper: 'A' | 'B' | 'same' | null = null;
+          if (homePrice !== null && bestPriceVal !== null) {
+            if (homePrice < bestPriceVal) cheaper = 'A';
+            else if (bestPriceVal < homePrice) cheaper = 'B';
+            else cheaper = 'same';
+          }
+
+          return {
+            originalText: i.ocrText,
+            productName: i.match.productName || i.ocrText,
+            brand: i.match.brand ?? i.brand ?? null,
+            genericName: i.match.genericName ?? i.genericName ?? null,
+            confidence: i.match.confidence,
+            priceA: bestPriceVal !== null ? bestPriceVal : homePrice,
+            storeALabel: bestStoreName || storeALabel,
+            priceB: homePrice,
+            storeBLabel: storeALabel,
+            savings: savingsAmt,
+            cheaper,
+          };
+        });
+
+      const unmatched: PanelUnmatchedItem[] = result.items
+        .filter(i => !i.match.matched)
+        .map(i => ({ originalText: i.ocrText }));
+
+      setPanelMatched(matched);
+      setPanelUnmatched(unmatched);
+      setPanelSummary({
+        totalItems: result.summary.totalDetected,
         matchedCount: result.summary.matchedCount,
-        totalDetected: result.summary.totalDetected,
-        unmatchedCount: result.summary.unmatchedCount,
         totalSavings: finalSavings,
-        warnings: Array.isArray(result.warnings) ? result.warnings : [],
-        error: null,
-        items: result.items.map((i) => ({
-          name: i.ocrText,
-          matched: i.match.matched,
-          productName: i.match.productName || undefined,
-          confidence: i.match.confidence,
-        })),
+        cheapestStore: result.items
+          .map(i => i.priceComparison?.storeName)
+          .filter(Boolean)
+          .reduce<string>((best, name) => name!, selectedStore?.name || 'Unknown'),
       });
+
+      setCameraState('results');
     } catch (error) {
       console.error('[scan] Pipeline error:', error);
-      setScanDebug({
-        success: false,
-        matchedCount: 0,
-        totalDetected: 0,
-        unmatchedCount: 0,
-        totalSavings: 0,
-        warnings: [],
-        error: String(error),
-        items: [],
-      });
+      setCameraState('error');
       setCapturedImage(null);
     }
   }, [selectedStore, addScan, addToList, addUnmatchedItem]);
@@ -306,33 +359,126 @@ export default function ScanPage() {
     }
   };
 
-  const handleDismissDebug = () => {
-    if (autoDismissRef.current) clearTimeout(autoDismissRef.current);
-    setScanDebug(null);
-  };
-
-  const handleContinueToList = () => {
-    handleDismissDebug();
-    router.push('/list');
-  };
-
   const handleTryAgain = () => {
-    handleDismissDebug();
+    setPanelMatched([]);
+    setPanelUnmatched([]);
+    setPanelSummary(null);
+    serverUnmatchedRef.current = [];
+    setCameraState('idle');
     setCapturedImage(null);
     startCamera();
   };
 
-  // Auto-dismiss after 8 seconds if successful
-  useEffect(() => {
-    if (scanDebug && scanDebug.success) {
-      autoDismissRef.current = setTimeout(() => {
-        router.push('/list');
-      }, 8000);
+  const handleContinueToList = () => {
+    router.push('/list');
+  };
+
+  /**
+   * Handle resolving an unmatched item: call resolve-match API for pricing,
+   * remove from unmatched, and add to shopping list.
+   */
+  const handleItemResolved = async (originalText: string, product: SearchProduct) => {
+    // Find the local unmatched ID for this OCR text
+    const ref = serverUnmatchedRef.current.find(r => r.ocrText === originalText);
+    if (ref) {
+      removeUnmatchedItem(ref.localId);
     }
-    return () => {
-      if (autoDismissRef.current) clearTimeout(autoDismissRef.current);
-    };
-  }, [scanDebug, router]);
+
+    // Fetch price data from resolve-match API
+    let bestPrice: number | null = null;
+    let bestStore: string | null = null;
+    let price = 0;
+    try {
+      const res = await fetch('/api/scan/resolve-match', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ originalName: originalText, productId: product.id }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        bestPrice = data.bestPrice ?? null;
+        bestStore = data.bestStore ?? null;
+        if (data.pricing && data.pricing.length > 0) {
+          // Use the selected store's price as the default price
+          price = data.pricing[0].price;
+        }
+      }
+    } catch (err) {
+      console.error('[resolve-match] Failed to fetch pricing:', err);
+    }
+
+    // Add to shopping list
+    addToList({
+      id: product.id,
+      name: product.name,
+      brand: product.brand || null,
+      price,
+      quantity: 1,
+      checked: false,
+      bestPrice,
+      bestStore,
+      savings: bestPrice ? price - bestPrice : 0,
+      flyerProofUrl: null,
+      flyerDeal: false,
+      isBestPrice: bestPrice !== null && price === bestPrice,
+    });
+
+    // Remove from panel unmatched list
+    setPanelUnmatched(prev => prev.filter(u => u.originalText !== originalText));
+    // Add to panel matched list
+    setPanelMatched(prev => [
+      ...prev,
+      {
+        originalText,
+        productName: product.name,
+        brand: product.brand,
+        genericName: null,
+        confidence: product.score,
+        priceA: null,
+        storeALabel: 'Store A',
+        priceB: null,
+        storeBLabel: 'Store B',
+        savings: null,
+        cheaper: null,
+      },
+    ]);
+
+    // Update summary
+    setPanelSummary(prev => prev ? {
+      ...prev,
+      matchedCount: prev.matchedCount + 1,
+    } : prev);
+  };
+
+  /**
+   * Handle adding an unmatched item manually.
+   */
+  const handleItemAddedManually = (originalText: string, name: string) => {
+    const ref = serverUnmatchedRef.current.find(r => r.ocrText === originalText);
+    if (ref) {
+      removeUnmatchedItem(ref.localId);
+    }
+
+    addToList({
+      id: `manual-${Date.now()}`,
+      name,
+      price: 0,
+      quantity: 1,
+      checked: false,
+      bestPrice: null,
+      bestStore: null,
+      savings: 0,
+      flyerProofUrl: null,
+      flyerDeal: false,
+      isBestPrice: false,
+    });
+
+    setPanelUnmatched(prev => prev.filter(u => u.originalText !== originalText));
+    setPanelSummary(prev => prev ? {
+      ...prev,
+      matchedCount: prev.matchedCount + 1,
+    } : prev);
+  };
 
   if (!isClient) return null;
 
@@ -348,44 +494,51 @@ export default function ScanPage() {
       />
 
       <main className="relative flex-1 w-full bg-black overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          {capturedImage ? (
-            <img src={capturedImage} alt="Captured" className="h-full w-full object-cover" />
-          ) : (
-            <video
-              ref={videoRef}
-              className="h-full w-full object-cover"
-              playsInline
-              muted
-              autoPlay
-            />
-          )}
-        </div>
+        {/* Background image/video */}
+        {cameraState !== 'results' && (
+          <div className="absolute inset-0 z-0">
+            {capturedImage ? (
+              <img src={capturedImage} alt="Captured" className="h-full w-full object-cover" />
+            ) : (
+              <video
+                ref={videoRef}
+                className="h-full w-full object-cover"
+                playsInline
+                muted
+                autoPlay
+              />
+            )}
+          </div>
+        )}
 
         {/* Status Indicator */}
-        <div className="absolute top-12 left-6 z-20">
-          <div className="bg-black/40 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 flex items-center gap-3">
-            <div className={`w-2 h-2 rounded-full ${cameraState === 'analyzing' ? 'bg-blue-500' : 'bg-[#065f18]'} animate-pulse shadow-[0_0_8px_rgba(134,216,129,0.8)]`}></div>
-            <div className="flex flex-col">
-              <p className="text-[10px] uppercase font-bold text-[#a3f69c] leading-none mb-0.5 tracking-wider">
-                {cameraState === 'analyzing' ? 'Analyzing' : 'Scanning Live'}
-              </p>
-              <span className="text-xs font-medium text-white/90">
-                {cameraState === 'analyzing' ? 'Processing image...' : 'Detecting items...'}
-              </span>
+        {cameraState !== 'results' && (
+          <div className="absolute top-12 left-6 z-20">
+            <div className="bg-black/40 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 flex items-center gap-3">
+              <div className={`w-2 h-2 rounded-full ${cameraState === 'analyzing' ? 'bg-blue-500' : 'bg-[#065f18]'} animate-pulse shadow-[0_0_8px_rgba(134,216,129,0.8)]`}></div>
+              <div className="flex flex-col">
+                <p className="text-[10px] uppercase font-bold text-[#a3f69c] leading-none mb-0.5 tracking-wider">
+                  {cameraState === 'analyzing' ? 'Analyzing' : 'Scanning Live'}
+                </p>
+                <span className="text-xs font-medium text-white/90">
+                  {cameraState === 'analyzing' ? 'Processing image...' : 'Detecting items...'}
+                </span>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         {/* Upload Button */}
-        <div className="absolute top-12 right-6 z-20">
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="bg-black/40 backdrop-blur-md p-2.5 rounded-full border border-white/10 text-white/80 hover:text-white transition-colors"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-          </button>
-        </div>
+        {cameraState !== 'results' && (
+          <div className="absolute top-12 right-6 z-20">
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="bg-black/40 backdrop-blur-md p-2.5 rounded-full border border-white/10 text-white/80 hover:text-white transition-colors"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </button>
+          </div>
+        )}
 
         {/* Scanning Overlay */}
         {cameraState === 'active' && (
@@ -427,9 +580,9 @@ export default function ScanPage() {
               </>
             ) : (
               <>
-                <p className="text-white font-medium text-lg mb-2">Camera Error</p>
+                <p className="text-white font-medium text-lg mb-2">Scan Error</p>
                 <p className="text-white/60 text-sm mb-6 max-w-xs">
-                  Something went wrong accessing the camera. Try again or upload an image.
+                  Something went wrong processing the scan. Please try again.
                 </p>
               </>
             )}
@@ -440,124 +593,18 @@ export default function ScanPage() {
               >
                 Upload Image
               </button>
-              {cameraErrorReason !== 'notfound' && (
-                <button
-                  onClick={startCamera}
-                  className="bg-white/10 text-white px-6 py-3 rounded-full font-medium hover:bg-white/20 transition-colors"
-                >
-                  Retry Camera
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Scan Results Debug Panel */}
-        {scanDebug && (
-          <div className="absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex flex-col">
-            {/* Panel header */}
-            <div className="bg-gray-900/90 border-b border-white/10 px-4 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                {scanDebug.success ? (
-                  <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
-                    <span className="text-green-400 text-lg">✓</span>
-                  </div>
-                ) : (
-                  <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center">
-                    <span className="text-red-400 text-lg">✗</span>
-                  </div>
-                )}
-                <div>
-                  <h3 className="font-semibold text-sm">
-                    {scanDebug.success ? 'Scan Results' : 'Scan Error'}
-                  </h3>
-                  <p className="text-xs text-white/50">
-                    {scanDebug.matchedCount} matched / {scanDebug.totalDetected} detected
-                    {scanDebug.unmatchedCount > 0 && ` • ${scanDebug.unmatchedCount} unmatched`}
-                    {scanDebug.totalSavings > 0 && ` • $${scanDebug.totalSavings.toFixed(2)} savings`}
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={handleDismissDebug}
-                className="p-1.5 rounded-full hover:bg-white/10 transition-colors"
-              >
-                <span className="material-symbols-outlined text-xl">close</span>
-              </button>
-            </div>
-
-            {/* Scrollable content */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
-              {/* Thumbnail */}
-              {capturedImage && (
-                <img src={capturedImage} alt="Scanned" className="w-20 h-20 rounded-lg object-cover border border-white/10" />
-              )}
-
-              {/* Matched Items */}
-              {scanDebug.items.length > 0 && (
-                <div>
-                  <h4 className="text-xs font-semibold text-white/60 uppercase tracking-wider mb-2">
-                    Detected Items ({scanDebug.items.length})
-                  </h4>
-                  <ul className="space-y-1">
-                    {scanDebug.items.map((item, idx) => (
-                      <li key={idx} className="flex items-center gap-2 text-sm">
-                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${item.matched ? 'bg-[#065f18]/40' : 'bg-red-500/20'}`}>
-                          {item.matched ? '✓' : '✗'}
-                        </span>
-                        <span>{item.name}</span>
-                        {item.matched && item.productName && (
-                          <span className="text-white/40 text-xs">→ {item.productName} ({item.confidence}%)</span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Warnings */}
-              {scanDebug.warnings.length > 0 && (
-                <div>
-                  <h4 className="text-xs font-semibold text-yellow-500/60 uppercase tracking-wider mb-2">Warnings</h4>
-                  <ul className="text-yellow-400 text-sm space-y-1">
-                    {scanDebug.warnings.map((w, idx) => (
-                      <li key={idx}>• {w}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Error */}
-              {scanDebug.error && (
-                <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3">
-                  <p className="text-red-400 text-sm">{scanDebug.error}</p>
-                </div>
-              )}
-            </div>
-
-            {/* Action buttons */}
-            <div className="bg-gray-900/90 border-t border-white/10 px-4 py-3 flex gap-3">
-              {scanDebug.success && (
-                <button
-                  onClick={handleContinueToList}
-                  className="flex-1 flex items-center justify-center gap-2 bg-gradient-to-r from-[#00450d] to-[#065f18] text-white py-3 rounded-xl font-semibold active:scale-[0.98] transition-transform"
-                >
-                  Continue to List <span className="material-symbols-outlined text-base">arrow_forward</span>
-                </button>
-              )}
               <button
                 onClick={handleTryAgain}
-                className={`${scanDebug.success ? 'flex-1' : 'flex-1'} flex items-center justify-center gap-2 bg-white/10 text-white py-3 rounded-xl font-medium active:scale-[0.98] transition-colors hover:bg-white/20`}
+                className="bg-white/10 text-white px-6 py-3 rounded-full font-medium hover:bg-white/20 transition-colors"
               >
-                <span className="material-symbols-outlined text-base">refresh</span>
-                {scanDebug.success ? 'Try Again' : 'Retry Scan'}
+                Try Again
               </button>
             </div>
           </div>
         )}
 
-        {/* Capture Button — hidden when debug panel is showing */}
-        {!scanDebug && cameraState !== 'analyzing' && (
+        {/* Capture Button */}
+        {cameraState === 'active' && !cameraErrorReason && (
           <div className="absolute bottom-32 left-0 w-full z-20 flex flex-col items-center gap-6">
             <div className="relative group">
               <div className="absolute inset-0 bg-[#00450d]/40 rounded-full blur-2xl scale-125 transition-transform"></div>
@@ -568,6 +615,38 @@ export default function ScanPage() {
               >
                 <span className="material-symbols-outlined text-white text-4xl">photo_camera</span>
               </button>
+            </div>
+          </div>
+        )}
+
+        {/* Scan Results Panel */}
+        {cameraState === 'results' && panelSummary && (
+          <div className="absolute inset-0 z-50 bg-black/90 overflow-y-auto">
+            <ScanResultsPanel
+              matchedItems={panelMatched}
+              unmatchedItems={panelUnmatched}
+              summary={panelSummary}
+              onItemResolved={handleItemResolved}
+              onItemAddedManually={handleItemAddedManually}
+            />
+
+            {/* Action buttons */}
+            <div className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-t from-black via-black/95 to-transparent pt-8 pb-6 px-4">
+              <div className="max-w-lg mx-auto flex gap-3">
+                <button
+                  onClick={handleTryAgain}
+                  className="flex-1 flex items-center justify-center gap-2 bg-white/10 text-white py-3 rounded-xl font-medium active:scale-[0.98] transition-colors hover:bg-white/20"
+                >
+                  <span className="material-symbols-outlined text-base">refresh</span>
+                  New Scan
+                </button>
+                <button
+                  onClick={handleContinueToList}
+                  className="flex-[2] flex items-center justify-center gap-2 bg-gradient-to-r from-[#00450d] to-[#065f18] text-white py-3 rounded-xl font-semibold active:scale-[0.98] transition-transform"
+                >
+                  Continue to List <span className="material-symbols-outlined text-base">arrow_forward</span>
+                </button>
+              </div>
             </div>
           </div>
         )}

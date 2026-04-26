@@ -1,0 +1,137 @@
+﻿   Γû▓ Next.js 15.0.3
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ Γ£ô Compiled successfully
+   Linting and checking validity of types ...
+
+./src/app/api/products/route.ts
+28:12  Warning: 'error' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/api/scan/analyze/route.ts
+14:65  Warning: 'ProductPriceComparison' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/api/scan/shoplist-batch/route.ts
+2:29  Warning: 'ProductMatch' is defined but never used.  @typescript-eslint/no-unused-vars
+6:3  Warning: 'calculateSavings' is defined but never used.  @typescript-eslint/no-unused-vars
+139:25  Warning: 'normalizeUnitPrice' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/api/stores/route.ts
+9:12  Warning: 'error' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/api/user/profile/route.ts
+16:12  Warning: 'error' is defined but never used.  @typescript-eslint/no-unused-vars
+32:12  Warning: 'error' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/dev/db/page.tsx
+3:10  Warning: 'eq' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/layout.tsx
+38:9  Warning: Custom fonts not added in `pages/_document.js` will only load for a single page. This is discouraged. See: https://nextjs.org/docs/messages/no-page-custom-font  @next/next/no-page-custom-font
+42:9  Warning: Custom fonts not added in `pages/_document.js` will only load for a single page. This is discouraged. See: https://nextjs.org/docs/messages/no-page-custom-font  @next/next/no-page-custom-font
+
+./src/app/list/page.tsx
+17:9  Warning: 'currentStoreTotal' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+19:9  Warning: 'bestStoreTotal' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/app/page.tsx
+3:8  Warning: 'Link' is defined but never used.  @typescript-eslint/no-unused-vars
+142:31  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/app/scan/page.tsx
+8:15  Warning: 'UnmatchedItem' is defined but never used.  @typescript-eslint/no-unused-vars
+135:63  Warning: The ref value 'autoDismissRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'autoDismissRef.current' to a variable inside the effect, and use that variable in the cleanup function.  react-hooks/exhaustive-deps
+137:6  Warning: React Hook useEffect has a missing dependency: 'startCamera'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+213:6  Warning: React Hook useCallback has a missing dependency: 'processImage'. Either include it or remove the dependency array.  react-hooks/exhaustive-deps
+288:13  Warning: 'storeBLabel' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+478:15  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/AddManualItemForm.tsx
+44:5  Warning: React Hook useCallback has an unnecessary dependency: 'store'. Either exclude it or remove the dependency array.  react-hooks/exhaustive-deps
+
+./src/components/CameraCapture.tsx
+481:11  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/FlyerProofModal.tsx
+117:13  Warning: Using `<img>` could result in slower LCP and higher bandwidth. Consider using `<Image />` from `next/image` or a custom image loader to automatically optimize images. This may incur additional usage or cost from your provider. See: https://nextjs.org/docs/messages/no-img-element  @next/next/no-img-element
+
+./src/components/ProductCard.tsx
+14:48  Warning: 'showCompare' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/components/ServiceWorkerProvider.tsx
+8:11  Warning: 'isSupported' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/components/StoreSelector.tsx
+78:9  Warning: 'allStores' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+199:27  Warning: Elements with the ARIA role "option" must have the following attributes defined: aria-selected  jsx-a11y/role-has-required-aria-props
+
+./src/db/seed.ts
+11:14  Warning: 'sql' is defined but never used.  @typescript-eslint/no-unused-vars
+177:12  Warning: 'e' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/hooks/useGeolocation.ts
+3:33  Warning: 'useEffect' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/lib/auth.ts
+36:12  Warning: 'err' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/lib/services/product-matching.ts
+14:47  Warning: 'FuzzyMatchResult' is defined but never used.  @typescript-eslint/no-unused-vars
+110:44  Warning: 'maxIndex' is defined but never used.  @typescript-eslint/no-unused-vars
+124:12  Warning: 'e' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/lib/store/useStore.ts
+10:28  Warning: 'ScanItemLegacy' is defined but never used.  @typescript-eslint/no-unused-vars
+10:44  Warning: 'ScanResultLegacy' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/middleware.ts
+19:14  Warning: 'error' is defined but never used.  @typescript-eslint/no-unused-vars
+
+./src/store/useStore.ts
+146:19  Warning: 'flyerProofUrl' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+./src/__tests__/clientMatching.test.ts
+87:22  Warning: 'totalSavings' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/building-your-application/configuring/eslint#disabling-rules
+   Collecting page data ...
+   Generating static pages (0/23) ...
+   Generating static pages (5/23) 
+   Generating static pages (11/23) 
+   Generating static pages (17/23) 
+ Γ£ô Generating static pages (23/23)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+Γöî Γùï /                                    4.21 kB         114 kB
+Γö£ Γùï /_not-found                          896 B           101 kB
+Γö£ ╞Æ /api/auth/device-login               173 B           100 kB
+Γö£ ╞Æ /api/health                          173 B           100 kB
+Γö£ ╞Æ /api/pricing                         173 B           100 kB
+Γö£ ╞Æ /api/pricing/compare                 173 B           100 kB
+Γö£ ╞Æ /api/pricing/flyer-deals             173 B           100 kB
+Γö£ ╞Æ /api/products                        173 B           100 kB
+Γö£ ╞Æ /api/products/search                 173 B           100 kB
+Γö£ ╞Æ /api/scan                            173 B           100 kB
+Γö£ ╞Æ /api/scan/analyze                    173 B           100 kB
+Γö£ ╞Æ /api/scan/analyze-image              173 B           100 kB
+Γö£ ╞Æ /api/scan/image                      173 B           100 kB
+Γö£ ╞Æ /api/scan/resolve-match              173 B           100 kB
+Γö£ ╞Æ /api/scan/shoplist-batch             173 B           100 kB
+Γö£ ╞Æ /api/stores                          173 B           100 kB
+Γö£ ╞Æ /api/user/profile                    173 B           100 kB
+Γö£ Γùï /dev/db                              173 B           100 kB
+Γö£ Γùï /list                                6.95 kB         117 kB
+Γöö Γùï /scan                                8.02 kB         118 kB
++ First Load JS shared by all            99.9 kB
+  Γö£ chunks/4bd1b696-b7229a4e4ee25997.js  52.5 kB
+  Γö£ chunks/517-db9c58e63c3faf34.js       45.5 kB
+  Γöö other shared chunks (total)          1.91 kB
+
+
+╞Æ Middleware                             38.5 kB
+
+Γùï  (Static)   prerendered as static content
+╞Æ  (Dynamic)  server-rendered on demand
+

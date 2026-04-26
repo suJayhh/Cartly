@@ -2,7 +2,7 @@ import Database from "better-sqlite3";
 import path from "path";
 
 const dbPath = path.join(__dirname, "..", "local.db");
-const sqlite = new Database(dbPath, { create: true });
+const sqlite = new Database(dbPath, { create: true } as any);
 
 sqlite.pragma("foreign_keys = ON");
 
@@ -23,16 +23,8 @@ const alterStatements = [
   `ALTER TABLE stores ADD lat real`,
   `ALTER TABLE stores ADD lng real`,
   `ALTER TABLE stores ADD postal_code text`,
-  // Also add users table if missing (needed for auth)
-  `CREATE TABLE IF NOT EXISTS users (
-    id text PRIMARY KEY,
-    email text UNIQUE NOT NULL,
-    email_verified integer,
-    image text,
-    name text,
-    created_at integer
-  )`,
-  // Update drizzle state so migrations don't re-run
+  // 0003_generic_name
+  `ALTER TABLE products ADD generic_name text`,
 ];
 
 for (const sql of alterStatements) {
@@ -52,6 +44,7 @@ for (const sql of alterStatements) {
 const migrations = [
   { hash: 'migration-0001', created_at: Date.now() },
   { hash: 'migration-0002', created_at: Date.now() },
+  { hash: 'migration-0003', created_at: Date.now() },
 ];
 
 for (const m of migrations) {

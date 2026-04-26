@@ -10,6 +10,7 @@ export interface SeedPriceItem {
   upc: string;
   normalized_name: string;
   brand: string;
+  category?: string;
   standard_unit: string;
   price: number;
   source_store: string;

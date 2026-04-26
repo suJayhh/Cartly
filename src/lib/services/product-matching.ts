@@ -22,6 +22,10 @@ export interface MatchInput {
   upc?: string;
   /** Detected price from receipt/label (optional) */
   detectedPrice?: number;
+  /** Category hint from Gemini extraction (produce, dairy, pantry, etc.) */
+  category?: string;
+  /** Size hint from Gemini extraction (e.g., "500ml", "1kg") */
+  size?: string;
 }
 
 export interface ProductMatch {
@@ -72,8 +76,12 @@ async function matchByUPC(upc: string): Promise<ProductMatch | null> {
 
 // ─── Strategy 2: Fuzzy Name Match ───────────────────────────────────────────
 
-async function matchByFuzzyName(text: string): Promise<ProductMatch | null> {
-  const result = await matchItem(text);
+async function matchByFuzzyName(
+  text: string,
+  category?: string,
+  size?: string,
+): Promise<ProductMatch | null> {
+  const result = await matchItem(text, { category, size });
 
   if (!result || !result.matched) return null;
 
@@ -172,15 +180,20 @@ ${candidateList}
 \`\`\``;
 }
 
-async function matchByGemini(rawText: string): Promise<ProductMatch | null> {
+async function matchByGemini(
+  rawText: string,
+  category?: string,
+  size?: string,
+): Promise<ProductMatch | null> {
   const apiKey = process.env.NEXT_PUBLIC_GEMINI_API_KEY;
   if (!apiKey) return null;
 
   const MAX_RETRIES = 2;
 
   try {
-    // First, get candidate products from fuzzy search with low threshold
-    const candidates = await fuzzySearchProducts(rawText, 5);
+    // First, get candidate products from fuzzy search with low threshold,
+    // scoped by category when available
+    const candidates = await fuzzySearchProducts(rawText, 5, { category, size });
 
     if (candidates.length === 0) return null;
 
@@ -268,14 +281,14 @@ export async function matchProduct(input: MatchInput): Promise<ProductMatch> {
     }
   }
 
-  // Strategy 2: Fuzzy name match
-  const fuzzyResult = await matchByFuzzyName(input.rawText);
+  // Strategy 2: Fuzzy name match (with category/size scoping)
+  const fuzzyResult = await matchByFuzzyName(input.rawText, input.category, input.size);
   if (fuzzyResult && fuzzyResult.confidence >= 70) {
     return { ...fuzzyResult, detectedPrice: input.detectedPrice };
   }
 
   // Strategy 3: Gemini AI-assisted match (for low-confidence fuzzy or no match)
-  const geminiResult = await matchByGemini(input.rawText);
+  const geminiResult = await matchByGemini(input.rawText, input.category, input.size);
   if (geminiResult) {
     return { ...geminiResult, detectedPrice: input.detectedPrice };
   }

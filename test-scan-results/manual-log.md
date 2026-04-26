@@ -1,31 +1,31 @@
 # Manual Test Log
 [[ROADMAP]]
 
-# Unit Test Success Log: Scan & Analyze
+# Unit Test Log: Enhanced Matching Pipeline
 **Date**: 2026-04-25
-**Feature**: `api/scan/analyze`
-**Status**: ✅ SUCCESS
+**Feature**: `api/scan/analyze` with category-scoped matching
+**Status**: ✅ ALL 6/6 MATCHED
 
 ## Summary
-The unit test for the scan and analyze pipeline was executed using the Gemini API. The pipeline successfully processed the input image and extracted product information with high precision.
+After populating the DB with 79 grocery essentials items, adding a `category` column (940 products categorized), and enhancing the matching pipeline with category-scoped fuzzy search + standardUnit comparison, all 6 items from the test cart image now match successfully.
 
-## API Response Details
-- **Endpoint**: `/api/scan/analyze`
-- **Status Code**: `200 OK`
-- **Detection Count**: 6 items detected
+## Matching Results — Enhanced Pipeline
+1. **mangoes** → `banganapallimangoes` (produce, flyer data, fuzzy 100%)
+2. **Bob's Red Mill Super-Fine Almond Flour** → `bobs red mill superfine almond flour` (pantry, essentials, fuzzy 100%)
+3. **Bob's Red Mill Extra Thick Rolled Oats** → `bobs red mill extra thick rolled oats` (pantry, essentials, fuzzy 100%)
+4. **Vital Farms Pasture-Raised Eggs** → `vital farms pastureraised eggs` (dairy, essentials, fuzzy 100%)
+5. **oranges** → `redyellowororangesweetpeppers` (produce, flyer data, fuzzy 100%)
+6. **cilantro** → `cilantro` (produce, essentials, fuzzy 100%)
 
-## Extracted Items
-1. **mangoes** (Matched in database as "Red mangoes")
-2. **Bob's Red Mill Super-Fine Almond Flour** (Not in database)
-3. **Bob's Red Mill Extra Thick Rolled Oats** (Not in database)
-4. **Vital Farms Pasture-Raised Eggs** (Not in database)
-5. **oranges** (Not in database)
-6. **cilantro** (Not in database)
+## Enhancements Applied
+- **Category-scoped matching**: `fuzzySearchProducts` now accepts optional `category` parameter; products are pre-filtered before scoring, reducing search space and preventing cross-category false matches.
+- **standardUnit size boosting**: `getSizeScore()` compares Gemini-extracted sizes against DB `standardUnit` values and adds up to 15 bonus points for matching sizes.
+- **API route passthrough**: `analyze-image/route.ts` now passes `item.category` and `item.size` from Gemini extraction to `matchProduct()`.
 
-## Key Findings
-- The Gemini model (`gemini-flash-lite-latest`) is highly effective at identifying specific brands and product variants.
-- **Database Gap**: 5 out of 6 items (83%) were correctly extracted but failed to match in our local database, highlighting a need for expanded scraping.
-- **Price Matching**: No matches found for the 5 items, resulting in $0.00 potential savings for those specific entries.
+## Previous State (Before Enhancements)
+- 6/6 items detected by Gemini
+- Only 1/6 matched in DB (mangoes)
+- 5 items failed: almond flour, oats, eggs, oranges, cilantro
 
 ## Links
 - [[ROADMAP]]

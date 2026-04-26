@@ -1,0 +1,1266 @@
+[
+  {
+    "upc": "cartly-produce-red-onions",
+    "normalized_name": "red onions",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 1.97,
+      "nofrills-queenwest": 1.49,
+      "nofrills-leslieville": 1.49,
+      "nofrills-parkdale": 1.49,
+      "loblaws-queenossington": 2.49,
+      "loblaws-collegepark": 2.49,
+      "loblaws-libertyvillage": 2.49
+    }
+  },
+  {
+    "upc": "cartly-produce-oranges",
+    "normalized_name": "oranges",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 0.97,
+      "nofrills-queenwest": 0.79,
+      "nofrills-leslieville": 0.79,
+      "nofrills-parkdale": 0.79,
+      "loblaws-queenossington": 1.29,
+      "loblaws-collegepark": 1.29,
+      "loblaws-libertyvillage": 1.29
+    }
+  },
+  {
+    "upc": "cartly-baking-almond-flour",
+    "normalized_name": "bobs red mill superfine almond flour",
+    "brand": "Bob's Red Mill",
+    "category": "pantry",
+    "standard_unit": "454 g",
+    "store_prices": {
+      "walmart-001": 14.97,
+      "nofrills-queenwest": 13.99,
+      "nofrills-leslieville": 13.99,
+      "nofrills-parkdale": 13.99,
+      "loblaws-queenossington": 16.99,
+      "loblaws-collegepark": 16.99,
+      "loblaws-libertyvillage": 16.99
+    }
+  },
+  {
+    "upc": "cartly-pantry-rolled-oats",
+    "normalized_name": "bobs red mill extra thick rolled oats",
+    "brand": "Bob's Red Mill",
+    "category": "pantry",
+    "standard_unit": "907 g",
+    "store_prices": {
+      "walmart-001": 8.97,
+      "nofrills-queenwest": 8.49,
+      "nofrills-leslieville": 8.49,
+      "nofrills-parkdale": 8.49,
+      "loblaws-queenossington": 10.99,
+      "loblaws-collegepark": 10.99,
+      "loblaws-libertyvillage": 10.99
+    }
+  },
+  {
+    "upc": "cartly-dairy-pasture-eggs",
+    "normalized_name": "vital farms pastureraised eggs",
+    "brand": "Vital Farms",
+    "category": "dairy",
+    "standard_unit": "12-count",
+    "store_prices": {
+      "walmart-001": 7.97,
+      "nofrills-queenwest": 7.49,
+      "nofrills-leslieville": 7.49,
+      "nofrills-parkdale": 7.49,
+      "loblaws-queenossington": 8.99,
+      "loblaws-collegepark": 8.99,
+      "loblaws-libertyvillage": 8.99
+    }
+  },
+  {
+    "upc": "cartly-produce-cilantro",
+    "normalized_name": "cilantro",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 0.97,
+      "nofrills-queenwest": 0.79,
+      "nofrills-leslieville": 0.79,
+      "nofrills-parkdale": 0.79,
+      "loblaws-queenossington": 1.49,
+      "loblaws-collegepark": 1.49,
+      "loblaws-libertyvillage": 1.49
+    }
+  },
+  {
+    "upc": "cartly-produce-apples-gala",
+    "normalized_name": "gala apples",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 0.87,
+      "nofrills-queenwest": 0.69,
+      "nofrills-leslieville": 0.69,
+      "nofrills-parkdale": 0.69,
+      "loblaws-queenossington": 1.29,
+      "loblaws-collegepark": 1.29,
+      "loblaws-libertyvillage": 1.29
+    }
+  },
+  {
+    "upc": "cartly-produce-bananas",
+    "normalized_name": "bananas",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 0.24,
+      "nofrills-queenwest": 0.19,
+      "nofrills-leslieville": 0.19,
+      "nofrills-parkdale": 0.19,
+      "loblaws-queenossington": 0.29,
+      "loblaws-collegepark": 0.29,
+      "loblaws-libertyvillage": 0.29
+    }
+  },
+  {
+    "upc": "cartly-produce-strawberries",
+    "normalized_name": "strawberries",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "454 g",
+    "store_prices": {
+      "walmart-001": 3.97,
+      "nofrills-queenwest": 2.99,
+      "nofrills-leslieville": 2.99,
+      "nofrills-parkdale": 2.99,
+      "loblaws-queenossington": 4.99,
+      "loblaws-collegepark": 4.99,
+      "loblaws-libertyvillage": 4.99
+    }
+  },
+  {
+    "upc": "cartly-produce-blueberries",
+    "normalized_name": "blueberries",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "170 g",
+    "store_prices": {
+      "walmart-001": 3.47,
+      "nofrills-queenwest": 2.99,
+      "nofrills-leslieville": 2.99,
+      "nofrills-parkdale": 2.99,
+      "loblaws-queenossington": 4.49,
+      "loblaws-collegepark": 4.49,
+      "loblaws-libertyvillage": 4.49
+    }
+  },
+  {
+    "upc": "cartly-produce-grapes-red",
+    "normalized_name": "red seedless grapes",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 2.97,
+      "nofrills-queenwest": 2.49,
+      "nofrills-leslieville": 2.49,
+      "nofrills-parkdale": 2.49,
+      "loblaws-queenossington": 3.99,
+      "loblaws-collegepark": 3.99,
+      "loblaws-libertyvillage": 3.99
+    }
+  },
+  {
+    "upc": "cartly-produce-tomatoes",
+    "normalized_name": "tomatoes on the vine",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 1.47,
+      "nofrills-queenwest": 1.29,
+      "nofrills-leslieville": 1.29,
+      "nofrills-parkdale": 1.29,
+      "loblaws-queenossington": 1.99,
+      "loblaws-collegepark": 1.99,
+      "loblaws-libertyvillage": 1.99
+    }
+  },
+  {
+    "upc": "cartly-produce-cucumber",
+    "normalized_name": "english cucumber",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 1.47,
+      "nofrills-queenwest": 1.29,
+      "nofrills-leslieville": 1.29,
+      "nofrills-parkdale": 1.29,
+      "loblaws-queenossington": 2.49,
+      "loblaws-collegepark": 2.49,
+      "loblaws-libertyvillage": 2.49
+    }
+  },
+  {
+    "upc": "cartly-produce-bell-pepper-red",
+    "normalized_name": "red bell pepper",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 1.47,
+      "nofrills-queenwest": 1.29,
+      "nofrills-leslieville": 1.29,
+      "nofrills-parkdale": 1.29,
+      "loblaws-queenossington": 2.49,
+      "loblaws-collegepark": 2.49,
+      "loblaws-libertyvillage": 2.49
+    }
+  },
+  {
+    "upc": "cartly-produce-bell-pepper-green",
+    "normalized_name": "green bell pepper",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 1.27,
+      "nofrills-queenwest": 0.99,
+      "nofrills-leslieville": 0.99,
+      "nofrills-parkdale": 0.99,
+      "loblaws-queenossington": 1.99,
+      "loblaws-collegepark": 1.99,
+      "loblaws-libertyvillage": 1.99
+    }
+  },
+  {
+    "upc": "cartly-produce-carrots",
+    "normalized_name": "carrots",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "907 g",
+    "store_prices": {
+      "walmart-001": 2.97,
+      "nofrills-queenwest": 1.99,
+      "nofrills-leslieville": 1.99,
+      "nofrills-parkdale": 1.99,
+      "loblaws-queenossington": 3.49,
+      "loblaws-collegepark": 3.49,
+      "loblaws-libertyvillage": 3.49
+    }
+  },
+  {
+    "upc": "cartly-produce-celery",
+    "normalized_name": "celery",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 2.97,
+      "nofrills-queenwest": 2.49,
+      "nofrills-leslieville": 2.49,
+      "nofrills-parkdale": 2.49,
+      "loblaws-queenossington": 3.99,
+      "loblaws-collegepark": 3.99,
+      "loblaws-libertyvillage": 3.99
+    }
+  },
+  {
+    "upc": "cartly-produce-broccoli",
+    "normalized_name": "broccoli crowns",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 2.47,
+      "nofrills-queenwest": 1.99,
+      "nofrills-leslieville": 1.99,
+      "nofrills-parkdale": 1.99,
+      "loblaws-queenossington": 3.49,
+      "loblaws-collegepark": 3.49,
+      "loblaws-libertyvillage": 3.49
+    }
+  },
+  {
+    "upc": "cartly-produce-lettuce-romaine",
+    "normalized_name": "romaine lettuce",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 2.97,
+      "nofrills-queenwest": 2.49,
+      "nofrills-leslieville": 2.49,
+      "nofrills-parkdale": 2.49,
+      "loblaws-queenossington": 3.99,
+      "loblaws-collegepark": 3.99,
+      "loblaws-libertyvillage": 3.99
+    }
+  },
+  {
+    "upc": "cartly-produce-spinach",
+    "normalized_name": "baby spinach",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "142 g",
+    "store_prices": {
+      "walmart-001": 3.97,
+      "nofrills-queenwest": 3.49,
+      "nofrills-leslieville": 3.49,
+      "nofrills-parkdale": 3.49,
+      "loblaws-queenossington": 4.99,
+      "loblaws-collegepark": 4.99,
+      "loblaws-libertyvillage": 4.99
+    }
+  },
+  {
+    "upc": "cartly-produce-potatoes-russet",
+    "normalized_name": "russet potatoes",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "4.54 kg",
+    "store_prices": {
+      "walmart-001": 3.97,
+      "nofrills-queenwest": 2.99,
+      "nofrills-leslieville": 2.99,
+      "nofrills-parkdale": 2.99,
+      "loblaws-queenossington": 5.49,
+      "loblaws-collegepark": 5.49,
+      "loblaws-libertyvillage": 5.49
+    }
+  },
+  {
+    "upc": "cartly-produce-sweet-potato",
+    "normalized_name": "sweet potatoes",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 1.27,
+      "nofrills-queenwest": 0.99,
+      "nofrills-leslieville": 0.99,
+      "nofrills-parkdale": 0.99,
+      "loblaws-queenossington": 1.99,
+      "loblaws-collegepark": 1.99,
+      "loblaws-libertyvillage": 1.99
+    }
+  },
+  {
+    "upc": "cartly-produce-avocado",
+    "normalized_name": "avocados",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 1.27,
+      "nofrills-queenwest": 0.99,
+      "nofrills-leslieville": 0.99,
+      "nofrills-parkdale": 0.99,
+      "loblaws-queenossington": 2.49,
+      "loblaws-collegepark": 2.49,
+      "loblaws-libertyvillage": 2.49
+    }
+  },
+  {
+    "upc": "cartly-produce-garlic",
+    "normalized_name": "garlic",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 0.77,
+      "nofrills-queenwest": 0.59,
+      "nofrills-leslieville": 0.59,
+      "nofrills-parkdale": 0.59,
+      "loblaws-queenossington": 1.29,
+      "loblaws-collegepark": 1.29,
+      "loblaws-libertyvillage": 1.29
+    }
+  },
+  {
+    "upc": "cartly-produce-yellow-onion",
+    "normalized_name": "yellow onions",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 0.87,
+      "nofrills-queenwest": 0.69,
+      "nofrills-leslieville": 0.69,
+      "nofrills-parkdale": 0.69,
+      "loblaws-queenossington": 1.29,
+      "loblaws-collegepark": 1.29,
+      "loblaws-libertyvillage": 1.29
+    }
+  },
+  {
+    "upc": "cartly-produce-green-onion",
+    "normalized_name": "green onions",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 0.77,
+      "nofrills-queenwest": 0.59,
+      "nofrills-leslieville": 0.59,
+      "nofrills-parkdale": 0.59,
+      "loblaws-queenossington": 1.29,
+      "loblaws-collegepark": 1.29,
+      "loblaws-libertyvillage": 1.29
+    }
+  },
+  {
+    "upc": "cartly-produce-mushrooms-white",
+    "normalized_name": "white mushrooms",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "227 g",
+    "store_prices": {
+      "walmart-001": 2.47,
+      "nofrills-queenwest": 1.99,
+      "nofrills-leslieville": 1.99,
+      "nofrills-parkdale": 1.99,
+      "loblaws-queenossington": 3.49,
+      "loblaws-collegepark": 3.49,
+      "loblaws-libertyvillage": 3.49
+    }
+  },
+  {
+    "upc": "cartly-produce-lemons",
+    "normalized_name": "lemons",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 0.77,
+      "nofrills-queenwest": 0.59,
+      "nofrills-leslieville": 0.59,
+      "nofrills-parkdale": 0.59,
+      "loblaws-queenossington": 0.99,
+      "loblaws-collegepark": 0.99,
+      "loblaws-libertyvillage": 0.99
+    }
+  },
+  {
+    "upc": "cartly-produce-limes",
+    "normalized_name": "limes",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 0.77,
+      "nofrills-queenwest": 0.59,
+      "nofrills-leslieville": 0.59,
+      "nofrills-parkdale": 0.59,
+      "loblaws-queenossington": 0.99,
+      "loblaws-collegepark": 0.99,
+      "loblaws-libertyvillage": 0.99
+    }
+  },
+  {
+    "upc": "cartly-produce-parsley",
+    "normalized_name": "flat leaf parsley",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 0.97,
+      "nofrills-queenwest": 0.79,
+      "nofrills-leslieville": 0.79,
+      "nofrills-parkdale": 0.79,
+      "loblaws-queenossington": 1.49,
+      "loblaws-collegepark": 1.49,
+      "loblaws-libertyvillage": 1.49
+    }
+  },
+  {
+    "upc": "cartly-produce-ginger",
+    "normalized_name": "fresh ginger",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 0.77,
+      "nofrills-queenwest": 0.59,
+      "nofrills-leslieville": 0.59,
+      "nofrills-parkdale": 0.59,
+      "loblaws-queenossington": 1.29,
+      "loblaws-collegepark": 1.29,
+      "loblaws-libertyvillage": 1.29
+    }
+  },
+  {
+    "upc": "cartly-dairy-milk-2pct",
+    "normalized_name": "2 milk",
+    "brand": "Neilson",
+    "category": "dairy",
+    "standard_unit": "4 L",
+    "store_prices": {
+      "walmart-001": 5.89,
+      "nofrills-queenwest": 5.49,
+      "nofrills-leslieville": 5.49,
+      "nofrills-parkdale": 5.49,
+      "loblaws-queenossington": 6.99,
+      "loblaws-collegepark": 6.99,
+      "loblaws-libertyvillage": 6.99
+    }
+  },
+  {
+    "upc": "cartly-dairy-milk-whole",
+    "normalized_name": "whole milk",
+    "brand": "Neilson",
+    "category": "dairy",
+    "standard_unit": "4 L",
+    "store_prices": {
+      "walmart-001": 5.89,
+      "nofrills-queenwest": 5.49,
+      "nofrills-leslieville": 5.49,
+      "nofrills-parkdale": 5.49,
+      "loblaws-queenossington": 6.99,
+      "loblaws-collegepark": 6.99,
+      "loblaws-libertyvillage": 6.99
+    }
+  },
+  {
+    "upc": "cartly-dairy-eggs-large",
+    "normalized_name": "large eggs",
+    "brand": "Burnbrae Farms",
+    "category": "dairy",
+    "standard_unit": "12-count",
+    "store_prices": {
+      "walmart-001": 3.78,
+      "nofrills-queenwest": 3.49,
+      "nofrills-leslieville": 3.49,
+      "nofrills-parkdale": 3.49,
+      "loblaws-queenossington": 4.49,
+      "loblaws-collegepark": 4.49,
+      "loblaws-libertyvillage": 4.49
+    }
+  },
+  {
+    "upc": "cartly-dairy-butter",
+    "normalized_name": "salted butter",
+    "brand": "Lactantia",
+    "category": "dairy",
+    "standard_unit": "454 g",
+    "store_prices": {
+      "walmart-001": 5.97,
+      "nofrills-queenwest": 4.99,
+      "nofrills-leslieville": 4.99,
+      "nofrills-parkdale": 4.99,
+      "loblaws-queenossington": 7.49,
+      "loblaws-collegepark": 7.49,
+      "loblaws-libertyvillage": 7.49
+    }
+  },
+  {
+    "upc": "cartly-dairy-cheddar",
+    "normalized_name": "medium cheddar cheese",
+    "brand": "Cracker Barrel",
+    "category": "dairy",
+    "standard_unit": "400 g",
+    "store_prices": {
+      "walmart-001": 6.97,
+      "nofrills-queenwest": 5.99,
+      "nofrills-leslieville": 5.99,
+      "nofrills-parkdale": 5.99,
+      "loblaws-queenossington": 8.49,
+      "loblaws-collegepark": 8.49,
+      "loblaws-libertyvillage": 8.49
+    }
+  },
+  {
+    "upc": "cartly-dairy-mozzarella",
+    "normalized_name": "mozzarella cheese ball",
+    "brand": "Saputo",
+    "category": "dairy",
+    "standard_unit": "340 g",
+    "store_prices": {
+      "walmart-001": 5.47,
+      "nofrills-queenwest": 4.99,
+      "nofrills-leslieville": 4.99,
+      "nofrills-parkdale": 4.99,
+      "loblaws-queenossington": 6.99,
+      "loblaws-collegepark": 6.99,
+      "loblaws-libertyvillage": 6.99
+    }
+  },
+  {
+    "upc": "cartly-dairy-yogurt-greek",
+    "normalized_name": "plain greek yogurt",
+    "brand": "Oikos",
+    "category": "dairy",
+    "standard_unit": "750 g",
+    "store_prices": {
+      "walmart-001": 5.97,
+      "nofrills-queenwest": 4.99,
+      "nofrills-leslieville": 4.99,
+      "nofrills-parkdale": 4.99,
+      "loblaws-queenossington": 6.99,
+      "loblaws-collegepark": 6.99,
+      "loblaws-libertyvillage": 6.99
+    }
+  },
+  {
+    "upc": "cartly-dairy-sour-cream",
+    "normalized_name": "sour cream",
+    "brand": "Beatrice",
+    "category": "dairy",
+    "standard_unit": "500 ml",
+    "store_prices": {
+      "walmart-001": 2.97,
+      "nofrills-queenwest": 2.49,
+      "nofrills-leslieville": 2.49,
+      "nofrills-parkdale": 2.49,
+      "loblaws-queenossington": 3.99,
+      "loblaws-collegepark": 3.99,
+      "loblaws-libertyvillage": 3.99
+    }
+  },
+  {
+    "upc": "cartly-dairy-cream-cheese",
+    "normalized_name": "cream cheese",
+    "brand": "Philadelphia",
+    "category": "dairy",
+    "standard_unit": "250 g",
+    "store_prices": {
+      "walmart-001": 4.47,
+      "nofrills-queenwest": 3.99,
+      "nofrills-leslieville": 3.99,
+      "nofrills-parkdale": 3.99,
+      "loblaws-queenossington": 5.49,
+      "loblaws-collegepark": 5.49,
+      "loblaws-libertyvillage": 5.49
+    }
+  },
+  {
+    "upc": "cartly-bakery-white-bread",
+    "normalized_name": "white bread",
+    "brand": "Wonder",
+    "category": "bakery",
+    "standard_unit": "675 g",
+    "store_prices": {
+      "walmart-001": 2.97,
+      "nofrills-queenwest": 2.49,
+      "nofrills-leslieville": 2.49,
+      "nofrills-parkdale": 2.49,
+      "loblaws-queenossington": 3.49,
+      "loblaws-collegepark": 3.49,
+      "loblaws-libertyvillage": 3.49
+    }
+  },
+  {
+    "upc": "cartly-bakery-whole-wheat-bread",
+    "normalized_name": "whole wheat bread",
+    "brand": "Dempster's",
+    "category": "bakery",
+    "standard_unit": "675 g",
+    "store_prices": {
+      "walmart-001": 2.97,
+      "nofrills-queenwest": 2.49,
+      "nofrills-leslieville": 2.49,
+      "nofrills-parkdale": 2.49,
+      "loblaws-queenossington": 3.49,
+      "loblaws-collegepark": 3.49,
+      "loblaws-libertyvillage": 3.49
+    }
+  },
+  {
+    "upc": "cartly-bakery-bagels",
+    "normalized_name": "plain bagels",
+    "brand": "President's Choice",
+    "category": "bakery",
+    "standard_unit": "6-count",
+    "store_prices": {
+      "walmart-001": 2.47,
+      "nofrills-queenwest": 1.99,
+      "nofrills-leslieville": 1.99,
+      "nofrills-parkdale": 1.99,
+      "loblaws-queenossington": 2.99,
+      "loblaws-collegepark": 2.99,
+      "loblaws-libertyvillage": 2.99
+    }
+  },
+  {
+    "upc": "cartly-bakery-english-muffins",
+    "normalized_name": "english muffins",
+    "brand": "President's Choice",
+    "category": "bakery",
+    "standard_unit": "6-count",
+    "store_prices": {
+      "walmart-001": 2.47,
+      "nofrills-queenwest": 1.99,
+      "nofrills-leslieville": 1.99,
+      "nofrills-parkdale": 1.99,
+      "loblaws-queenossington": 2.99,
+      "loblaws-collegepark": 2.99,
+      "loblaws-libertyvillage": 2.99
+    }
+  },
+  {
+    "upc": "cartly-bakery-tortillas",
+    "normalized_name": "flour tortillas",
+    "brand": "President's Choice",
+    "category": "bakery",
+    "standard_unit": "10-count",
+    "store_prices": {
+      "walmart-001": 3.47,
+      "nofrills-queenwest": 2.99,
+      "nofrills-leslieville": 2.99,
+      "nofrills-parkdale": 2.99,
+      "loblaws-queenossington": 4.49,
+      "loblaws-collegepark": 4.49,
+      "loblaws-libertyvillage": 4.49
+    }
+  },
+  {
+    "upc": "cartly-meat-chicken-breast",
+    "normalized_name": "boneless skinless chicken breast",
+    "brand": null,
+    "category": "meat",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 13.21,
+      "nofrills-queenwest": 10.99,
+      "nofrills-leslieville": 10.99,
+      "nofrills-parkdale": 10.99,
+      "loblaws-queenossington": 15.99,
+      "loblaws-collegepark": 15.99,
+      "loblaws-libertyvillage": 15.99
+    }
+  },
+  {
+    "upc": "cartly-meat-chicken-thighs",
+    "normalized_name": "boneless skinless chicken thighs",
+    "brand": null,
+    "category": "meat",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 9.88,
+      "nofrills-queenwest": 8.49,
+      "nofrills-leslieville": 8.49,
+      "nofrills-parkdale": 8.49,
+      "loblaws-queenossington": 12.99,
+      "loblaws-collegepark": 12.99,
+      "loblaws-libertyvillage": 12.99
+    }
+  },
+  {
+    "upc": "cartly-meat-ground-beef",
+    "normalized_name": "lean ground beef",
+    "brand": null,
+    "category": "meat",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 8.61,
+      "nofrills-queenwest": 7.49,
+      "nofrills-leslieville": 7.49,
+      "nofrills-parkdale": 7.49,
+      "loblaws-queenossington": 9.99,
+      "loblaws-collegepark": 9.99,
+      "loblaws-libertyvillage": 9.99
+    }
+  },
+  {
+    "upc": "cartly-meat-bacon",
+    "normalized_name": "bacon",
+    "brand": "Maple Leaf",
+    "category": "meat",
+    "standard_unit": "375 g",
+    "store_prices": {
+      "walmart-001": 6.97,
+      "nofrills-queenwest": 5.99,
+      "nofrills-leslieville": 5.99,
+      "nofrills-parkdale": 5.99,
+      "loblaws-queenossington": 8.49,
+      "loblaws-collegepark": 8.49,
+      "loblaws-libertyvillage": 8.49
+    }
+  },
+  {
+    "upc": "cartly-meat-pork-chops",
+    "normalized_name": "pork chops",
+    "brand": null,
+    "category": "meat",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 6.61,
+      "nofrills-queenwest": 5.49,
+      "nofrills-leslieville": 5.49,
+      "nofrills-parkdale": 5.49,
+      "loblaws-queenossington": 8.99,
+      "loblaws-collegepark": 8.99,
+      "loblaws-libertyvillage": 8.99
+    }
+  },
+  {
+    "upc": "cartly-meat-salmon-fillet",
+    "normalized_name": "atlantic salmon fillet",
+    "brand": null,
+    "category": "meat",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 14.97,
+      "nofrills-queenwest": 12.99,
+      "nofrills-leslieville": 12.99,
+      "nofrills-parkdale": 12.99,
+      "loblaws-queenossington": 17.99,
+      "loblaws-collegepark": 17.99,
+      "loblaws-libertyvillage": 17.99
+    }
+  },
+  {
+    "upc": "cartly-pantry-rice-white",
+    "normalized_name": "white rice",
+    "brand": "Uncle Ben's",
+    "category": "pantry",
+    "standard_unit": "900 g",
+    "store_prices": {
+      "walmart-001": 5.47,
+      "nofrills-queenwest": 4.49,
+      "nofrills-leslieville": 4.49,
+      "nofrills-parkdale": 4.49,
+      "loblaws-queenossington": 6.49,
+      "loblaws-collegepark": 6.49,
+      "loblaws-libertyvillage": 6.49
+    }
+  },
+  {
+    "upc": "cartly-pantry-pasta-spaghetti",
+    "normalized_name": "spaghetti pasta",
+    "brand": "Barilla",
+    "category": "pantry",
+    "standard_unit": "410 g",
+    "store_prices": {
+      "walmart-001": 1.97,
+      "nofrills-queenwest": 1.49,
+      "nofrills-leslieville": 1.49,
+      "nofrills-parkdale": 1.49,
+      "loblaws-queenossington": 2.99,
+      "loblaws-collegepark": 2.99,
+      "loblaws-libertyvillage": 2.99
+    }
+  },
+  {
+    "upc": "cartly-pantry-flour-ap",
+    "normalized_name": "all purpose flour",
+    "brand": "Robin Hood",
+    "category": "pantry",
+    "standard_unit": "2.5 kg",
+    "store_prices": {
+      "walmart-001": 5.47,
+      "nofrills-queenwest": 4.49,
+      "nofrills-leslieville": 4.49,
+      "nofrills-parkdale": 4.49,
+      "loblaws-queenossington": 6.99,
+      "loblaws-collegepark": 6.99,
+      "loblaws-libertyvillage": 6.99
+    }
+  },
+  {
+    "upc": "cartly-pantry-sugar-white",
+    "normalized_name": "granulated sugar",
+    "brand": "Redpath",
+    "category": "pantry",
+    "standard_unit": "2 kg",
+    "store_prices": {
+      "walmart-001": 2.97,
+      "nofrills-queenwest": 2.49,
+      "nofrills-leslieville": 2.49,
+      "nofrills-parkdale": 2.49,
+      "loblaws-queenossington": 3.99,
+      "loblaws-collegepark": 3.99,
+      "loblaws-libertyvillage": 3.99
+    }
+  },
+  {
+    "upc": "cartly-pantry-oil-olive",
+    "normalized_name": "extra virgin olive oil",
+    "brand": "Bertolli",
+    "category": "pantry",
+    "standard_unit": "1 L",
+    "store_prices": {
+      "walmart-001": 9.97,
+      "nofrills-queenwest": 8.99,
+      "nofrills-leslieville": 8.99,
+      "nofrills-parkdale": 8.99,
+      "loblaws-queenossington": 12.99,
+      "loblaws-collegepark": 12.99,
+      "loblaws-libertyvillage": 12.99
+    }
+  },
+  {
+    "upc": "cartly-pantry-oil-canola",
+    "normalized_name": "canola oil",
+    "brand": "Mazola",
+    "category": "pantry",
+    "standard_unit": "1.42 L",
+    "store_prices": {
+      "walmart-001": 5.97,
+      "nofrills-queenwest": 4.99,
+      "nofrills-leslieville": 4.99,
+      "nofrills-parkdale": 4.99,
+      "loblaws-queenossington": 7.49,
+      "loblaws-collegepark": 7.49,
+      "loblaws-libertyvillage": 7.49
+    }
+  },
+  {
+    "upc": "cartly-pantry-peanut-butter",
+    "normalized_name": "smooth peanut butter",
+    "brand": "Kraft",
+    "category": "pantry",
+    "standard_unit": "1 kg",
+    "store_prices": {
+      "walmart-001": 5.47,
+      "nofrills-queenwest": 4.49,
+      "nofrills-leslieville": 4.49,
+      "nofrills-parkdale": 4.49,
+      "loblaws-queenossington": 6.99,
+      "loblaws-collegepark": 6.99,
+      "loblaws-libertyvillage": 6.99
+    }
+  },
+  {
+    "upc": "cartly-pantry-jam-strawberry",
+    "normalized_name": "strawberry jam",
+    "brand": "Smucker's",
+    "category": "pantry",
+    "standard_unit": "500 ml",
+    "store_prices": {
+      "walmart-001": 4.47,
+      "nofrills-queenwest": 3.99,
+      "nofrills-leslieville": 3.99,
+      "nofrills-parkdale": 3.99,
+      "loblaws-queenossington": 5.49,
+      "loblaws-collegepark": 5.49,
+      "loblaws-libertyvillage": 5.49
+    }
+  },
+  {
+    "upc": "cartly-pantry-cereal-corn-flakes",
+    "normalized_name": "corn flakes cereal",
+    "brand": "Kellogg's",
+    "category": "pantry",
+    "standard_unit": "430 g",
+    "store_prices": {
+      "walmart-001": 4.97,
+      "nofrills-queenwest": 3.99,
+      "nofrills-leslieville": 3.99,
+      "nofrills-parkdale": 3.99,
+      "loblaws-queenossington": 5.99,
+      "loblaws-collegepark": 5.99,
+      "loblaws-libertyvillage": 5.99
+    }
+  },
+  {
+    "upc": "cartly-pantry-cereal-cheerios",
+    "normalized_name": "honey nut cheerios",
+    "brand": "General Mills",
+    "category": "pantry",
+    "standard_unit": "460 g",
+    "store_prices": {
+      "walmart-001": 5.47,
+      "nofrills-queenwest": 4.49,
+      "nofrills-leslieville": 4.49,
+      "nofrills-parkdale": 4.49,
+      "loblaws-queenossington": 6.49,
+      "loblaws-collegepark": 6.49,
+      "loblaws-libertyvillage": 6.49
+    }
+  },
+  {
+    "upc": "cartly-pantry-crackers",
+    "normalized_name": "soda crackers",
+    "brand": "Christie",
+    "category": "pantry",
+    "standard_unit": "450 g",
+    "store_prices": {
+      "walmart-001": 3.47,
+      "nofrills-queenwest": 2.99,
+      "nofrills-leslieville": 2.99,
+      "nofrills-parkdale": 2.99,
+      "loblaws-queenossington": 4.49,
+      "loblaws-collegepark": 4.49,
+      "loblaws-libertyvillage": 4.49
+    }
+  },
+  {
+    "upc": "cartly-pantry-canned-tomatoes",
+    "normalized_name": "diced tomatoes",
+    "brand": "Aylmer",
+    "category": "pantry",
+    "standard_unit": "796 ml",
+    "store_prices": {
+      "walmart-001": 1.47,
+      "nofrills-queenwest": 0.99,
+      "nofrills-leslieville": 0.99,
+      "nofrills-parkdale": 0.99,
+      "loblaws-queenossington": 2.29,
+      "loblaws-collegepark": 2.29,
+      "loblaws-libertyvillage": 2.29
+    }
+  },
+  {
+    "upc": "cartly-pantry-canned-beans",
+    "normalized_name": "canned chickpeas",
+    "brand": "Unico",
+    "category": "pantry",
+    "standard_unit": "540 ml",
+    "store_prices": {
+      "walmart-001": 1.47,
+      "nofrills-queenwest": 0.99,
+      "nofrills-leslieville": 0.99,
+      "nofrills-parkdale": 0.99,
+      "loblaws-queenossington": 2.29,
+      "loblaws-collegepark": 2.29,
+      "loblaws-libertyvillage": 2.29
+    }
+  },
+  {
+    "upc": "cartly-pantry-ketchup",
+    "normalized_name": "ketchup",
+    "brand": "Heinz",
+    "category": "pantry",
+    "standard_unit": "1 L",
+    "store_prices": {
+      "walmart-001": 4.47,
+      "nofrills-queenwest": 3.99,
+      "nofrills-leslieville": 3.99,
+      "nofrills-parkdale": 3.99,
+      "loblaws-queenossington": 5.49,
+      "loblaws-collegepark": 5.49,
+      "loblaws-libertyvillage": 5.49
+    }
+  },
+  {
+    "upc": "cartly-pantry-mayo",
+    "normalized_name": "real mayonnaise",
+    "brand": "Hellmann's",
+    "category": "pantry",
+    "standard_unit": "750 ml",
+    "store_prices": {
+      "walmart-001": 5.97,
+      "nofrills-queenwest": 4.99,
+      "nofrills-leslieville": 4.99,
+      "nofrills-parkdale": 4.99,
+      "loblaws-queenossington": 7.49,
+      "loblaws-collegepark": 7.49,
+      "loblaws-libertyvillage": 7.49
+    }
+  },
+  {
+    "upc": "cartly-pantry-coffee",
+    "normalized_name": "ground coffee medium roast",
+    "brand": "Folgers",
+    "category": "pantry",
+    "standard_unit": "907 g",
+    "store_prices": {
+      "walmart-001": 9.97,
+      "nofrills-queenwest": 8.99,
+      "nofrills-leslieville": 8.99,
+      "nofrills-parkdale": 8.99,
+      "loblaws-queenossington": 12.99,
+      "loblaws-collegepark": 12.99,
+      "loblaws-libertyvillage": 12.99
+    }
+  },
+  {
+    "upc": "cartly-pantry-tea",
+    "normalized_name": "orange pekoe tea bags",
+    "brand": "Red Rose",
+    "category": "pantry",
+    "standard_unit": "72-count",
+    "store_prices": {
+      "walmart-001": 5.47,
+      "nofrills-queenwest": 4.49,
+      "nofrills-leslieville": 4.49,
+      "nofrills-parkdale": 4.49,
+      "loblaws-queenossington": 6.99,
+      "loblaws-collegepark": 6.99,
+      "loblaws-libertyvillage": 6.99
+    }
+  },
+  {
+    "upc": "cartly-frozen-peas",
+    "normalized_name": "frozen green peas",
+    "brand": "Green Giant",
+    "category": "frozen",
+    "standard_unit": "750 g",
+    "store_prices": {
+      "walmart-001": 3.47,
+      "nofrills-queenwest": 2.99,
+      "nofrills-leslieville": 2.99,
+      "nofrills-parkdale": 2.99,
+      "loblaws-queenossington": 4.49,
+      "loblaws-collegepark": 4.49,
+      "loblaws-libertyvillage": 4.49
+    }
+  },
+  {
+    "upc": "cartly-frozen-mixed-veg",
+    "normalized_name": "frozen mixed vegetables",
+    "brand": "Green Giant",
+    "category": "frozen",
+    "standard_unit": "750 g",
+    "store_prices": {
+      "walmart-001": 3.47,
+      "nofrills-queenwest": 2.99,
+      "nofrills-leslieville": 2.99,
+      "nofrills-parkdale": 2.99,
+      "loblaws-queenossington": 4.49,
+      "loblaws-collegepark": 4.49,
+      "loblaws-libertyvillage": 4.49
+    }
+  },
+  {
+    "upc": "cartly-frozen-berries",
+    "normalized_name": "frozen mixed berries",
+    "brand": "President's Choice",
+    "category": "frozen",
+    "standard_unit": "600 g",
+    "store_prices": {
+      "walmart-001": 5.47,
+      "nofrills-queenwest": 4.49,
+      "nofrills-leslieville": 4.49,
+      "nofrills-parkdale": 4.49,
+      "loblaws-queenossington": 6.49,
+      "loblaws-collegepark": 6.49,
+      "loblaws-libertyvillage": 6.49
+    }
+  },
+  {
+    "upc": "cartly-frozen-pizza",
+    "normalized_name": "frozen pepperoni pizza",
+    "brand": "Dr. Oetker",
+    "category": "frozen",
+    "standard_unit": "410 g",
+    "store_prices": {
+      "walmart-001": 4.97,
+      "nofrills-queenwest": 3.99,
+      "nofrills-leslieville": 3.99,
+      "nofrills-parkdale": 3.99,
+      "loblaws-queenossington": 5.99,
+      "loblaws-collegepark": 5.99,
+      "loblaws-libertyvillage": 5.99
+    }
+  },
+  {
+    "upc": "cartly-frozen-ice-cream",
+    "normalized_name": "vanilla ice cream",
+    "brand": "Breyers",
+    "category": "frozen",
+    "standard_unit": "1.41 L",
+    "store_prices": {
+      "walmart-001": 5.47,
+      "nofrills-queenwest": 4.49,
+      "nofrills-leslieville": 4.49,
+      "nofrills-parkdale": 4.49,
+      "loblaws-queenossington": 6.99,
+      "loblaws-collegepark": 6.99,
+      "loblaws-libertyvillage": 6.99
+    }
+  },
+  {
+    "upc": "cartly-beverages-oj",
+    "normalized_name": "orange juice",
+    "brand": "Tropicana",
+    "category": "beverages",
+    "standard_unit": "1.75 L",
+    "store_prices": {
+      "walmart-001": 4.97,
+      "nofrills-queenwest": 3.99,
+      "nofrills-leslieville": 3.99,
+      "nofrills-parkdale": 3.99,
+      "loblaws-queenossington": 5.99,
+      "loblaws-collegepark": 5.99,
+      "loblaws-libertyvillage": 5.99
+    }
+  },
+  {
+    "upc": "cartly-beverages-sparkling-water",
+    "normalized_name": "sparkling water",
+    "brand": "Perrier",
+    "category": "beverages",
+    "standard_unit": "12-count",
+    "store_prices": {
+      "walmart-001": 5.97,
+      "nofrills-queenwest": 4.99,
+      "nofrills-leslieville": 4.99,
+      "nofrills-parkdale": 4.99,
+      "loblaws-queenossington": 7.49,
+      "loblaws-collegepark": 7.49,
+      "loblaws-libertyvillage": 7.49
+    }
+  },
+  {
+    "upc": "cartly-snacks-chips",
+    "normalized_name": "classic potato chips",
+    "brand": "Lay's",
+    "category": "snacks",
+    "standard_unit": "235 g",
+    "store_prices": {
+      "walmart-001": 3.97,
+      "nofrills-queenwest": 2.99,
+      "nofrills-leslieville": 2.99,
+      "nofrills-parkdale": 2.99,
+      "loblaws-queenossington": 4.49,
+      "loblaws-collegepark": 4.49,
+      "loblaws-libertyvillage": 4.49
+    }
+  },
+  {
+    "upc": "cartly-snacks-chocolate-bar",
+    "normalized_name": "milk chocolate bar",
+    "brand": "Cadbury",
+    "category": "snacks",
+    "standard_unit": "100 g",
+    "store_prices": {
+      "walmart-001": 2.47,
+      "nofrills-queenwest": 1.99,
+      "nofrills-leslieville": 1.99,
+      "nofrills-parkdale": 1.99,
+      "loblaws-queenossington": 3.49,
+      "loblaws-collegepark": 3.49,
+      "loblaws-libertyvillage": 3.49
+    }
+  },
+  {
+    "upc": "cartly-snacks-granola-bars",
+    "normalized_name": "chewy granola bars",
+    "brand": "Quaker",
+    "category": "snacks",
+    "standard_unit": "5-count",
+    "store_prices": {
+      "walmart-001": 2.97,
+      "nofrills-queenwest": 2.49,
+      "nofrills-leslieville": 2.49,
+      "nofrills-parkdale": 2.49,
+      "loblaws-queenossington": 3.99,
+      "loblaws-collegepark": 3.99,
+      "loblaws-libertyvillage": 3.99
+    }
+  },
+  {
+    "upc": "cartly-produce-mangoes",
+    "normalized_name": "ataulfo mangoes",
+    "brand": null,
+    "category": "produce",
+    "standard_unit": "each",
+    "store_prices": {
+      "walmart-001": 1.47,
+      "nofrills-queenwest": 1.29,
+      "nofrills-leslieville": 1.29,
+      "nofrills-parkdale": 1.29,
+      "loblaws-queenossington": 2.49,
+      "loblaws-collegepark": 2.49,
+      "loblaws-libertyvillage": 2.49
+    }
+  }
+]

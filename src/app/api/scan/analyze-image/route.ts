@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
     
     let match: ProductMatch;
     try {
-      match = await matchProduct({ rawText });
+      match = await matchProduct({ rawText, category: item.category, size: item.size });
     } catch (matchError) {
       console.error(`[scan/analyze-image] Matching failed for "${rawText}":`, matchError);
       match = { matched: false, confidence: 0, strategy: 'none', rawText, productName: rawText };

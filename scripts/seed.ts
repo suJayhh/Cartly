@@ -125,6 +125,158 @@ const STORE_DATA_FILES: Record<string, string> = {
 // Global UPC to canonical product ID mapping
 const upcToCanonicalId: Record<string, string> = {};
 
+/**
+ * Auto-detect product category from normalized name using keyword heuristics.
+ * Categories align with Gemini extraction: produce, dairy, pantry, bakery, meat, frozen, beverages, snacks, other
+ */
+function detectCategory(normalizedName: string): string {
+  const n = normalizedName.toLowerCase();
+
+  // Produce - fresh fruits, vegetables, herbs, mushrooms
+  const produceKeywords = [
+    'apple', 'banana', 'orange', 'lemon', 'lime', 'grape', 'strawberr', 'blueberr', 'raspberr',
+    'blackberr', 'peach', 'pear', 'plum', 'nectarine', 'cherr', 'mango', 'papaya', 'pineapple',
+    'melon', 'watermelon', 'cantaloupe', 'avocado', 'kiwi', 'pomegranate', 'fig', 'guava',
+    'tomato', 'cucumber', 'lettuce', 'spinach', 'kale', 'arugula', 'cabbage', 'broccoli',
+    'cauliflower', 'celery', 'carrot', 'onion', 'shallot', 'garlic', 'ginger', 'potato',
+    'sweet potato', 'yam', 'pepper', 'bell pepper', 'zucchini', 'eggplant', 'squash',
+    'mushroom', 'herb', 'cilantro', 'parsley', 'basil', 'mint', 'rosemary', 'thyme',
+    'green bean', 'pea', 'corn on the cob', 'radish', 'beet', 'turnip', 'parsnip',
+    'bok choy', 'brussels sprout', 'asparagus', 'artichoke', 'leek', 'okra',
+    'fresh herb', 'salad', 'greens', 'microgreen', 'sprout', 'coleslaw',
+    'cassava', 'chayote', 'tulip', 'orchid', 'bouquet', 'flower', 'planter',
+    'crown', 'seedless', 'cucumbers', 'mandarin', 'clementine', 'tangerine',
+    'grapefruit', 'coconut', 'dates', 'plantain', 'taro',
+  ];
+  for (const kw of produceKeywords) {
+    if (n.includes(kw)) return 'produce';
+  }
+
+  // Dairy - milk, cheese, yogurt, butter, eggs, cream
+  const dairyKeywords = [
+    'milk', 'cheese', 'cheddar', 'mozzarella', 'parmesan', 'gouda', 'brie', 'feta',
+    'cream cheese', 'cottage cheese', 'ricotta', 'yogurt', 'yogourt', 'kefir',
+    'butter', 'margarine', 'cream', 'sour cream', 'whipping cream', 'half and half',
+    'egg', 'eggs', 'dairy', 'fromage', 'burrata', 'paneer', 'mascarpone',
+    'lactose', 'ice cream', 'icecream', 'gelato', 'frozen yogurt', 'novelties',
+    'mochi', 'sherbet', 'sorbet', 'popsicle', 'freezie',
+    'buttermilk', 'eggnog', 'creamer', 'coffee cream',
+  ];
+  for (const kw of dairyKeywords) {
+    if (n.includes(kw)) return 'dairy';
+  }
+
+  // Frozen (detect AFTER dairy for ice cream overlap)
+  const frozenKeywords = [
+    'frozen', 'freezer', 'ice cream', 'icecream', 'gelato', 'novelties',
+    'mochi ice', 'sorbet', 'sherbet', 'popsicle',
+  ];
+  for (const kw of frozenKeywords) {
+    if (n.includes(kw)) return 'frozen';
+  }
+
+  // Bakery - bread, baked goods, tortillas
+  const bakeryKeywords = [
+    'bread', 'bagel', 'baguette', 'bun', 'roll', 'croissant', 'muffin',
+    'english muffin', 'tortilla', 'pita', 'naan', 'flatbread', 'ciabatta',
+    'brioche', 'sourdough', 'rye bread', 'focaccia', 'wrap',
+    'pastry', 'danish', 'donut', 'doughnut', 'cake', 'cupcake', 'pie',
+    'bakery', 'baked', 'loaf', 'baking', 'cookie', 'biscuit',
+    'pancake', 'waffle', 'crepe', 'scone',
+  ];
+  for (const kw of bakeryKeywords) {
+    if (n.includes(kw)) return 'bakery';
+  }
+
+  // Meat - fresh meat, poultry, seafood, deli
+  const meatKeywords = [
+    'chicken', 'beef', 'pork', 'lamb', 'veal', 'turkey', 'duck', 'goat',
+    'bacon', 'sausage', 'ham', 'steak', 'roast', 'chop', 'rib', 'tenderloin',
+    'ground beef', 'ground pork', 'ground chicken', 'ground turkey', 'mince',
+    'wing', 'drumstick', 'thigh', 'breast', 'leg',
+    'salmon', 'tuna', 'shrimp', 'cod', 'halibut', 'trout', 'tilapia', 'haddock',
+    'mussel', 'oyster', 'clam', 'crab', 'lobster', 'scallop', 'seafood', 'fish',
+    'deli', 'kolbassa', 'salami', 'prosciutto', 'pepperoni', 'bologna',
+    'meatball', 'burger', 'patty', 'kebab', 'kebob',
+    'pinty', 'maple lodge', 'maple leaf', 'marcangelo', 'schneiders',
+    'halal', 'merguez', 'chorizo', 'andouille', 'bratwurst',
+    'pierogi', 'pelmeni', 'gyoza', 'dumpling', 'potsticker',
+    'canned tuna', 'canned salmon', 'anchov', 'sardine',
+  ];
+  for (const kw of meatKeywords) {
+    if (n.includes(kw)) return 'meat';
+  }
+
+  // Beverages
+  const beverageKeywords = [
+    'juice', 'drink', 'soda', 'pop', 'cola', 'water', 'sparkling',
+    'coffee', 'tea', 'latte', 'cappuccino', 'espresso', 'mocha',
+    'energy drink', 'gatorade', 'powerade', 'vitamin water',
+    'lemonade', 'iced tea', 'smoothie', 'nectar', 'coconut water',
+    'kombucha', 'protein shake', 'beverage', 'beverages', 'drinkable',
+    'latt', 'brew', 'cold brew', 'chai', 'matcha',
+  ];
+  for (const kw of beverageKeywords) {
+    if (n.includes(kw)) return 'beverages';
+  }
+
+  // Snacks
+  const snackKeywords = [
+    'chip', 'crisp', 'popcorn', 'pretzel', 'cracker', 'snack',
+    'chocolate', 'candy', 'gummy', 'licorice', 'marshmallow',
+    'granola bar', 'protein bar', 'trail mix', 'nut mix', 'mixed nuts',
+    'cookie', 'biscuit', 'wafer', 'macaron',
+    'fruit snack', 'fruit leather', 'pudding', 'jello', 'gelatin',
+    'snack pack', 'lunch kit', 'lunchable',
+    'nuts', 'almond', 'cashew', 'peanut', 'pistachio', 'walnut', 'pecan',
+    'seed', 'sunflower seed', 'pumpkin seed',
+    'dried fruit', 'raisin', 'craisin', 'apricot', 'date', 'prune',
+    'jerky', 'meat stick', 'pepperette',
+    'cheesestring', 'cheese string', 'cheestring',
+  ];
+  for (const kw of snackKeywords) {
+    if (n.includes(kw)) return 'snacks';
+  }
+
+  // Pantry - everything else shelf-stable
+  const pantryKeywords = [
+    'rice', 'pasta', 'noodle', 'spaghetti', 'penne', 'macaroni', 'fusilli',
+    'lasagna', 'linguine', 'ravioli', 'tortellini', 'gnocchi', 'orzo',
+    'flour', 'sugar', 'baking', 'yeast', 'baking soda', 'baking powder',
+    'vanilla extract', 'cocoa', 'chocolate chip', 'sprinkle',
+    'oil', 'vinegar', 'olive oil', 'canola', 'vegetable oil', 'coconut oil',
+    'cooking spray', 'pam', 'shortening', 'lard',
+    'salt', 'pepper', 'spice', 'seasoning', 'herb', 'oregano', 'paprika',
+    'cumin', 'cinnamon', 'nutmeg', 'turmeric', 'chili powder', 'garlic powder',
+    'onion powder', 'curry', 'garam masala',
+    'sauce', 'ketchup', 'mustard', 'mayo', 'mayonnaise', 'relish', 'pickle',
+    'salsa', 'hot sauce', 'soy sauce', 'fish sauce', 'oyster sauce', 'hoisin',
+    'bbq sauce', 'barbecue', 'marinade', 'dressing', 'vinaigrette',
+    'tomato sauce', 'tomato paste', 'pasta sauce', 'alfredo', 'pesto',
+    'canned', 'can ', 'can of', 'tin ', 'tin of',
+    'bean', 'chickpea', 'lentil', 'legume', 'kidney bean', 'black bean',
+    'baked bean', 'refried bean',
+    'soup', 'broth', 'stock', 'bouillon', 'ramen', 'pho',
+    'cereal', 'oatmeal', 'oats', 'granola', 'muesli', 'porridge',
+    'jam', 'jelly', 'marmalade', 'preserve', 'peanut butter', 'nutella',
+    'honey', 'maple syrup', 'syrup', 'molasses', 'agave',
+    'canned fruit', 'canned vegetable', 'canned corn', 'canned pea',
+    'tuna', 'salmon', 'sardine', 'anchov', 'clam', 'oyster',
+    'bread crumb', 'panko', 'crouton', 'stuffing',
+    'condiment', 'gravy', 'dip', 'hummus', 'tahini',
+    'baby food', 'formula', 'puree', 'pouch',
+    'dog food', 'cat food', 'pet food', 'treat', 'kibble',
+    'protein powder', 'supplement', 'vitamin',
+    'pickled', 'preserve', 'canned', 'jarred', 'tinned',
+    'olive', 'caper', 'sun dried tomato', 'artichoke heart',
+  ];
+  for (const kw of pantryKeywords) {
+    if (n.includes(kw)) return 'pantry';
+  }
+
+  return 'other';
+}
+
 function getCanonicalProductId(upc: string | null, name: string): string {
   // If we have a UPC, use it to create a consistent product ID across stores
   if (upc) {
@@ -233,19 +385,48 @@ async function seed() {
   
   console.log(`  Found ${productMap.size} unique products across all stores`);
 
-  // 3. Insert all canonical products
+  // 3. Insert all canonical products with category auto-detection
   const productsToInsert = Array.from(productMap.values()).map(p => ({
     id: p.canonicalId,
     upc: p.upc,
     normalizedName: p.normalizedName,
     brand: p.brand,
     standardUnit: p.standardUnit,
+    category: detectCategory(p.normalizedName),
     createdAt: now,
   }));
 
   if (productsToInsert.length > 0) {
     await db.insert(schema.products).values(productsToInsert).onConflictDoNothing();
     console.log(`  ✅ Inserted ${productsToInsert.length} products`);
+  }
+
+  // 3b. Update categories for existing products that don't have one yet
+  console.log("\n🏷️  Updating categories for existing products...");
+  const allExisting = await db.query.products.findMany();
+  let updatedCount = 0;
+  for (const product of allExisting) {
+    if (!product.category || product.category === "") {
+      const detectedCategory = detectCategory(product.normalizedName);
+      await db
+        .update(schema.products)
+        .set({ category: detectedCategory })
+        .where(eq(schema.products.id, product.id));
+      updatedCount++;
+    }
+  }
+  console.log(`  ✅ Updated categories for ${updatedCount} products`);
+
+  // Show category distribution
+  const productsForCatDist = await db.query.products.findMany();
+  const catDist: Record<string, number> = {};
+  for (const p of productsForCatDist) {
+    const cat = p.category || "uncategorized";
+    catDist[cat] = (catDist[cat] || 0) + 1;
+  }
+  console.log("   Category distribution:");
+  for (const [cat, count] of Object.entries(catDist).sort()) {
+    console.log(`     ${cat}: ${count}`);
   }
 
   // 4. Insert pricing for each store

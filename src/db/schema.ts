@@ -24,7 +24,8 @@ export const products = sqliteTable("products", {
   upc: text("upc").notNull().unique(),
   normalizedName: text("normalized_name").notNull(),
   brand: text("brand"),
-  standardUnit: text("standard_unit").notNull(), // e.g., '100g', '100ml'
+  category: text("category"), // e.g., 'produce', 'dairy', 'pantry'
+  standardUnit: text("standard_unit").notNull(), // e.g., '100g', '100ml', 'each', '12-count'
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
 

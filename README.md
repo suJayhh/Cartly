@@ -1,8 +1,8 @@
 # Cartly 🛒
 
-> Grocery price comparison for Canadian shoppers. Scan your cart, compare prices across stores, and save money.
+Cartly is an open-source Next.js 15 PWA built in TypeScript that helps Canadians save money by scanning grocery receipts and comparing prices across local stores in real time. It combines on-device AI, a local SQLite database, and a full-stack local-first architecture to deliver instant price transparency without any cloud backend or subscription.
 
-**This project is being open-sourced.** It was built as a local-first PWA and is now looking for maintainers. If you're interested in taking it forward — whether as a solo project, a startup, or a community effort — everything you need is below.
+**What is a PWA?** A Progressive Web App is a website that behaves like a native mobile app. You can install it to your phone's home screen, use it offline, and access your camera and device features — all from a single web codebase. No App Store, no separate native teams, no approval process.
 
 [![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://www.typescriptlang.org/)
@@ -16,6 +16,10 @@
 - **💰 Compare prices** — See prices across Walmart, No Frills, Loblaws, and more
 - **📊 Calculate savings** — Know exactly how much you could save by shopping smarter
 - **📱 Works offline** — Install as a PWA on your phone
+
+## Looking for Maintainers
+
+This project was built as a passion project and is now open-sourced. If you're interested in taking it forward — whether as a solo project, a startup, or a community effort — the hard parts (OCR, matching, scraping) are solved, and the fun parts (better UX, more stores, price alerts, receipt history) are waiting. See [Founders_note.md](Founders_note.md) for the full handoff note.
 
 ## Quick Start
 

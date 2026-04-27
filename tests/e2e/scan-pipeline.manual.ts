@@ -168,10 +168,12 @@ async function main() {
   console.log('🧪 Cartly Vision Pipeline Test');
   console.log('━'.repeat(50));
 
+  // Place a sanitized receipt image at tests/fixtures/test-cart-image.png before running
   const imagePath = path.join(__dirname, '..', 'fixtures', 'test-cart-image.png');
 
   if (!fs.existsSync(imagePath)) {
     console.error(`❌ Test image not found at: ${imagePath}`);
+    console.error('   Place a sanitized receipt image there to run this manual test.');
     process.exit(1);
   }
 

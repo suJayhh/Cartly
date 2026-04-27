@@ -34,7 +34,7 @@ The following items must be identified in the response JSON array:
 ```
 
 ## 6. Visual Reference
-![Grocery Cart Test Photo](./test-cart-image.png)
+*Test image removed during sanitization. Place a sanitized receipt image at `./test-cart-image.png` to restore.*
 
 ---
 *Note: This file serves as the ground truth for automated testing and manual verification of the product matching service.*

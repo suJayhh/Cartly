@@ -160,9 +160,5 @@ export async function analyzeCartImage(imageBase64: string): Promise<CartAnalysi
   }
 
   // All attempts exhausted or failed
-  return {
-    items: [],
-    confidence: 0,
-    warnings: ['Failed to extract items from image after multiple attempts'],
-  };
+  throw new Error('Gemini vision service unavailable after retries');
 }

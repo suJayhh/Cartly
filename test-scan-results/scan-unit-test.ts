@@ -165,14 +165,14 @@ async function main() {
   console.log('🧪 Cartly Vision Pipeline Test');
   console.log('━'.repeat(50));
 
-  const imagePath = path.join(__dirname, 'test photo of grocery cart.png');
+  const imagePath = path.join(__dirname, 'test-cart-image.png');
 
   if (!fs.existsSync(imagePath)) {
     console.error(`❌ Test image not found at: ${imagePath}`);
     process.exit(1);
   }
 
-  console.log(`📷 Test image: test photo of grocery cart.png`);
+  console.log(`📷 Test image: test-cart-image.png`);
   console.log(`🎯 Model: gemini-flash-lite-latest`);
   console.log(`📋 Expected items: ${EXPECTED_ITEMS.length}`);
   console.log(`✅ Pass threshold: ${PASS_THRESHOLD}/${EXPECTED_ITEMS.length}`);

@@ -29,7 +29,7 @@ After populating the DB with 79 grocery essentials items, adding a `category` co
 
 ## Links
 - [[ROADMAP]]
-- [[next_steps_scan_success]]
+- `next_steps_scan_success` (historical note)
 
 ---
 *Generated for Model Context Engineering*

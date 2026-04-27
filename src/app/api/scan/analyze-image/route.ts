@@ -73,9 +73,11 @@ export async function POST(request: NextRequest) {
     cartAnalysis = await analyzeCartImage(image);
   } catch (geminiError) {
     console.error('[scan/analyze-image] Gemini extraction failed:', geminiError);
+    const message = geminiError instanceof Error ? geminiError.message : 'Unknown error';
+    const isUnavailable = message.includes('unavailable');
     return NextResponse.json(
-      { error: 'Image extraction failed', details: geminiError instanceof Error ? geminiError.message : 'Unknown error' },
-      { status: 502 }
+      { error: isUnavailable ? 'Vision service temporarily unavailable' : 'Image extraction failed', details: message },
+      { status: isUnavailable ? 503 : 502 }
     );
   }
 

@@ -1,167 +1,71 @@
-# Cartly Development Roadmap
-[[README]] | [[PROJECT_SNAPSHOT]] | [[PROJECT_COMPLETION_SUMMARY]] | [[change]] | [[Cartly Specs]] | [[test-scan-results/manual-log]]
+# Cartly Roadmap
 
-
-> **Status**: Core Implementation Active | Last Updated: 2026-04-25 (Milestone B Complete)
+> From prototype to production: scaling to 500+ users.
 
 ---
 
-## ✅ Phase 0: Foundation (COMPLETED)
+## Current State
 
-**Objective**: Establish database infrastructure and core schema
+Cartly is a functional prototype with a complete scan-to-save loop:
 
-### Completed Deliverables
-- [x] SQLite database with Drizzle ORM (`better-sqlite3`)
-- [x] 6-entity schema: `users`, `stores`, `products`, `pricing`, `scan_history`, `scan_items`
-- [x] `/dev/db` admin route for database inspection
-- [x] 1006 products seeded (Unified JSON)
-- [x] TypeScript types for all entities
+- **1,073 products** in the database with real cross-store pricing
+- **7 stores** configured (Walmart, No Frills, Loblaws variants)
+- **Scan pipeline** working end-to-end: camera → Gemini OCR → product matching → price comparison
+- **Local-first stack**: Next.js 15 + SQLite + Zustand
 
 ---
 
-## ✅ Phase 1: Implementation (COMPLETED)
+## Phase A: Hardening for 100 Users
 
-**Objective**: Core UI and API functionality
+**Goal:** Make the app reliable enough for real daily use.
 
-### Completed Deliverables
-- [x] Home page with store selector
-- [x] Scan page with camera/file upload (`getUserMedia`)
-- [x] List page with price comparison
-- [x] API routes: `/api/products`, `/api/pricing`, `/api/stores`, `/api/scan/analyze`
-- [x] Postal code detection and store proximity filtering
-- [x] Real fuzzy matching with `fuzzball` (70% threshold)
-- [x] CameraCapture component with flash/switch support
-- [x] PWA manifest configured
-
----
-
-## ⚠️ Phase 2: Authentication & User Profiles (~90% COMPLETE)
-
-**Objective**: Device-based implicit login and session management
-
-### Status Update (2026-04-23)
-- [x] **Implicit Device Login** (`POST /auth/device-login`) - Fully implemented
-- [x] **JWT Session Management** - Implemented using `jose` library
-- [x] **User Profile Endpoint** (`GET /user/profile`) - Fully implemented
-- [x] **Settings Update** (`PATCH /user/settings`) - Fully implemented
-- [x] **Zustand Auth Store** - Implemented with persistence
-- [ ] **Middleware Hardening** - Current middleware is basic; needs proper `jose` signature verification
-- [ ] **Environment Security** - `JWT_SECRET` missing from `.env.example`
+| Priority | Task | Why |
+|----------|------|-----|
+| 1 | Migrate SQLite → PostgreSQL + PostGIS | SQLite won't handle concurrent writes from multiple users |
+| 2 | Add rate limiting + input validation (Zod) | Protect API routes from abuse |
+| 3 | Add error monitoring (Sentry) | Know when things break in production |
+| 4 | Consolidate duplicate Zustand stores | `src/lib/store/useStore.ts` (v1) should be removed |
+| 5 | Capture flyer proof images in scrapers | The "View Flyer" button exists but has no images |
+| 6 | Add real user auth (optional OAuth) | Device-based auth works for MVP but not scale |
 
 ---
 
-## ⚠️ Phase 3: Advanced Price Matching (PARTIAL)
+## Phase B: Scaling to 500+ Users
 
-**Objective**: Production-grade fuzzy matching and savings calculation
+**Goal:** Cloud infrastructure, performance, and cost control.
 
-### Status Update (2026-04-25)
-- [ ] **Fuzzy Product Matching** - To be implemented using `fuzzball` (Pushed down the line)
-- [ ] **Multi-Store Pricing API** - `/api/pricing` needs refinement for cross-store comparisons
-- [x] **Advanced Normalization** - Regex filtering for container phrasing ("bag of", etc.)
-- [x] **Savings Calculation** - Integrated savings logic in `clientMatching.ts`
-- [ ] **Flyer Proof Integration** - `flyer_proof_url` field not yet fully wired to UI
-
-
----
-
-## ⚠️ Phase 4: Data Expansion (PARTIAL)
-
-**Objective**: Seed real store and pricing data for Canadian chains
-
-### Status Update (2026-04-23)
-- [x] **Walmart Scraper** - Fully implemented with retry logic
-- [x] **No Frills Scraper** - Fully implemented
-- [x] **Loblaws Scraper** - Fully implemented
-- [x] **Real Pricing Data** - 840+ records seeded from unified JSON
-- [ ] **Schema Alignment** - Seed script attempts to write to non-existent fields (`chainBrand`, `address`, `isOnSale`)
-- [ ] **Store Data Expansion** - 7 stores configured but database schema needs update to support full metadata
-- [ ] **Targeted Scraping** - Need to add Bob's Red Mill (Flour, Oats), Vital Farms (Eggs), and Fresh Produce (Oranges, Cilantro) to the database to support scan matching.
+| Priority | Task | Why |
+|----------|------|-----|
+| 1 | Deploy to Vercel + Supabase/Neon | Managed Postgres + serverless compute |
+| 2 | Move images to Cloudflare R2 / S3 | Cart photos and flyer proofs can't live on disk |
+| 3 | Add Redis caching | Store/pricing data is read-heavy; cache it |
+| 4 | CDN for static assets | Faster PWA loads globally |
+| 5 | Background job queue | Scrapers should run on a schedule, not manually |
 
 ---
 
-## 🛣️ Bridge to Phase 5: Strategic Completion Roadmap
+## Phase C: Growth Features
 
-**Objective**: Resolve technical debt and complete missing core logic before PWA Polish.
+**Goal:** Differentiate and retain users.
 
-### Milestone A: Data Foundation & Schema Alignment (DONE)
-- [x] **Step A1: Schema Expansion (`src/db/schema.ts`)**
-- [x] **Step A2: Database Migration**
-- [x] **Step A3: Seed Consolidation**
-
-### Milestone B: Core Price Matching Engine (DONE)
-- [x] **Step B1: Savings Calculation Utility** - Logic to find `lowest_away_price` vs `home_price`.
-- [x] **Step B2: Upgrade Pricing API** - Return `flyer_proof_url` and calculated savings.
-- [x] **Step B3: Best Price Logic** - UI highlighting for the lowest price store across scanned items.
-- [x] **Step B4: Harden Gemini prompt** - structured JSON, retries, confidence scoring.
-- [ ] **Step B5: E2E Unit Testing** - Implement unit tests for the full Milestone B e2e flow (Refer to [[unit_test_required]]).
-
-
-
-
-
-### Milestone C: The Scan-to-Match Pipeline (DONE)
-- [x] **Step C1: Overhaul Scan API**
-- [x] **Step C2: Refine Gemini Parsing** - Upgraded to `gemini-flash-lite-latest`
-- [x] **Step C3: Unit Test Success (2026-04-25)** - Validated scan/analyze pipeline with 100% API success (HTTP 200).
-    - **Log**: [[test-scan-results/manual-log]]
-    - **Results**: Correctly extracted 6/6 items (Mangoes, Almond Flour, Oats, Eggs, Oranges, Cilantro).
-    - **Current Gap**: 5/6 items were "not found in database" due to missing scraped data.
-    - **Note**: Automatic price matching logic is still pending implementation.
-
-### Milestone D: UI/UX Integration (PARTIAL)
-- [x] **Step D1: Scan Results UI** - Now displays real savings from matched items.
-- [ ] **Step D2: Flyer Proof Integration** - Add "View Flyer" button/modal to `ProductCard`.
-- [ ] **Step D3: Shopping List Sync** - Ensure list reflects "Home vs. Away" savings logic.
-- [ ] **Step D4: User Overrides** - Implement "Edit", "Add New", and "Delete" functionality for scanned items.
-- [ ] **Step D5: UX Polish** - Add scanning animations and improve empty states for "not found" items.
-
-
-### Milestone E: Security & Auth Housekeeping
-- [ ] **Step E1: Fix Middleware** - Rewrite `src/middleware.ts` to use `jose` for full token verification.
-- [ ] **Step E2: Env Cleanup** - Add `JWT_SECRET` to `.env.example`.
+- Push notifications for price drops on favorited items
+- Weekly digest of best deals in your area
+- Share shopping lists with family
+- Native iOS/Android wrappers (Capacitor or similar)
+- Desktop layout (currently mobile-only)
 
 ---
 
-## 🔲 Phase 5: PWA Polish & Mobile Optimization
+## Known Limitations
 
-**Objective**: Native-like experience with offline capability
+These are acceptable for a prototype but must be addressed before scaling:
 
-### Planned Features
-- [ ] **Offline Mode** - Service Worker + IndexedDB
-- [ ] **Push Notifications** - Sale alerts and weekly digests
-- [ ] **Install Prompt** - BeforeInstallPrompt API integration
-- [ ] **Geolocation Enhancement** - Reverse geocoding for postal codes
-- [ ] **Camera Optimization** - Compression and focus adjustments
-
----
-
-## 🔲 Phase 6: Production Deployment
-
-**Objective**: Scale to production infrastructure
-
-### Planned Features
-- [ ] **PostgreSQL + PostGIS Migration** - Move from SQLite for spatial queries
-- [ ] **Production Infrastructure** - Vercel + Supabase/Neon + Cloudflare R2
-- [ ] **Security Hardening** - Rate limiting and input validation (Zod)
-- [ ] **Monitoring** - Sentry and Vercel Analytics
+1. **No flyer proof images** — Scrapers capture text deals only; the UI has a "View Flyer" button with no data
+2. **Duplicate state stores** — Two Zustand stores exist; v1 is legacy
+3. **Desktop experience** — The app is mobile-first with no responsive desktop layout
+4. **Requires image-enabled LLM** — You need a Gemini API key with vision capabilities to run the scan feature
+5. **Single postal code** — All scraper data is for Toronto M5V 2K7; expanding coverage requires work
 
 ---
 
-## Timeline Summary
-
-| Phase | Description | Status |
-|-------|-------------|--------|
-| 0 | Foundation (DB, schema) | ✅ Complete |
-| 1 | Implementation (UI, API) | ✅ Complete |
-| 2 | Authentication & User Profiles | ⚠️ ~90% Complete |
-| 3 | Advanced Price Matching | ⚠️ Partial |
-| 4 | Data Expansion (Missing Essentials: Bob's Red Mill, Vital Farms) | ⚠️ Partial |
-| **Bridge** | **Strategic Completion** | 🔲 **NEXT** |
-| 5 | PWA Polish & Mobile | 🔲 Planned |
-| 6 | Production Deployment | 🔲 Planned |
-
----
-
-*Document Version: 2.1 (Merged Next Steps)*
-*Last Updated: 2026-04-25*
-
+*Last updated: 2026-04-26*

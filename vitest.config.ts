@@ -4,6 +4,7 @@ import path from 'path';
 export default defineConfig({
   test: {
     globals: false,
+    dir: './tests',
   },
   resolve: {
     alias: {

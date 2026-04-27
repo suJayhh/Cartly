@@ -114,7 +114,7 @@ export default function ScanPage() {
 
   const [isClient, setIsClient] = useState(false);
   const [cameraState, setCameraState] = useState<'idle' | 'starting' | 'active' | 'analyzing' | 'error' | 'results'>('idle');
-  const [cameraErrorReason, setCameraErrorReason] = useState<'denied' | 'notfound' | 'unknown' | null>(null);
+  const [cameraErrorReason, setCameraErrorReason] = useState<'denied' | 'notfound' | 'service_unavailable' | 'unknown' | null>(null);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
 
   // Resolve state: store unmatched OCR texts with their local IDs
@@ -243,6 +243,9 @@ export default function ScanPage() {
 
       if (!response.ok) {
         console.error('[scan] Server error:', result.error || result);
+        if (response.status === 503) {
+          setCameraErrorReason('service_unavailable');
+        }
         setCameraState('error');
         return;
       }
@@ -598,6 +601,13 @@ export default function ScanPage() {
                 <p className="text-white font-medium text-lg mb-2">No Camera Found</p>
                 <p className="text-white/60 text-sm mb-6 max-w-xs">
                   No camera was detected on this device. You can upload an image instead.
+                </p>
+              </>
+            ) : cameraErrorReason === 'service_unavailable' ? (
+              <>
+                <p className="text-white font-medium text-lg mb-2">Vision Service Unavailable</p>
+                <p className="text-white/60 text-sm mb-6 max-w-xs">
+                  The AI vision service is temporarily overloaded. Please wait a moment and try again.
                 </p>
               </>
             ) : (

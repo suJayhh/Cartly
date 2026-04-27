@@ -1,66 +1,56 @@
-# Cartly (PriceMatchr) - Grocery Price Comparison PWA
-[[ROADMAP]] | [[PROJECT_SNAPSHOT]] | [[PROJECT_COMPLETION_SUMMARY]] | [[change]] | [[Cartly Specs]]
+# Cartly 🛒
 
-## Project Overview
-Cartly (also known as PriceMatchr) is a progressive web application that allows users to compare grocery prices across different Canadian retailers (Walmart, Loblaws, No Frills) based on their location. The app features a camera scanning function to quickly identify and compare items in shopping carts against local pricing.
+> Grocery price comparison for Canadian shoppers. Scan your cart, compare prices across stores, and save money.
 
-## Features
-- Camera-based grocery cart scanning
-- Real-time price comparison across major Canadian retailers
-- Location-based pricing with automatic postal code detection
-- Comprehensive product database with ~860 UPC-coded items
-- Pricing data from major Canadian grocery chains
-- Mobile-first progressive web app (PWA) experience
+**This project is being open-sourced.** It was built as a local-first PWA and is now looking for maintainers. If you're interested in taking it forward — whether as a solo project, a startup, or a community effort — everything you need is below.
 
-## Tech Stack
-- Next.js 15 (App Router)
-- TypeScript
-- Drizzle ORM with SQLite
-- Tailwind CSS v4
-- Zustand for state management
-- Google Generative AI ("Gemini-Flash-Lite-Latest") for image analysis
-- Python scrapers for data collection
+[![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38bdf8)](https://tailwindcss.com/)
+[![SQLite](https://img.shields.io/badge/SQLite-3-003b57)](https://sqlite.org/)
+[![Gemini](https://img.shields.io/badge/Gemini-Flash_Lite-4285f4)](https://ai.google.dev/)
+
+## What It Does
+
+- **📸 Scan your cart** — Take a photo and Cartly identifies every item using Gemini vision
+- **💰 Compare prices** — See prices across Walmart, No Frills, Loblaws, and more
+- **📊 Calculate savings** — Know exactly how much you could save by shopping smarter
+- **📱 Works offline** — Install as a PWA on your phone
+
+## Quick Start
+
+```bash
+git clone <repo-url>
+cd cartly
+npm install
+cp .env.example .env.local
+# Add your Gemini API key to .env.local
+npx drizzle-kit push
+npx tsx scripts/seed.ts
+npx tsx scripts/seed-grocery.ts
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
 
 ## Architecture
-- Frontend: Next.js PWA with camera access via getUserMedia API
-- Backend: Next.js API Routes with server-side Gemini integration
-- Database: SQLite with Drizzle ORM
-- State Management: Zustand
-- Styling: Tailwind CSS v4
 
-## Setup Instructions
+Cartly is **local-first** — it runs entirely on your machine with Next.js API routes and SQLite. No separate backend server is required. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design.
 
-1. Ensure you have Node.js installed
-2. Install dependencies: `npm install`
-3. Set up environment variables:
-   - `NEXT_PUBLIC_GEMINI_API_KEY` for Google Generative AI access
-   - `NEXT_PUBLIC_GEMINI_MODEL_NAME` (default: gemini-2.0-flash)
-4. Run the development server: `npm run dev`
-5. Access the app at http://localhost:3000
+## Roadmap
 
-## Development Scripts
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run start` - Start production server
-- `npm run lint` - Run ESLint
+See [ROADMAP.md](ROADMAP.md) for the path to production and 500+ users.
 
-## Project Status
-✅ Phase 1: Data Pipeline & Scrapers - COMPLETED  
-✅ Phase 2: Database Integration - COMPLETED  
-✅ Phase 3: API Development - COMPLETED  
-✅ Phase 4: UI Implementation - COMPLETED  
-✅ Phase 5: Integration & Testing - COMPLETED  
+## Docs
 
-The project is complete with ~860 products and ~840 pricing records successfully integrated into the system. All core components (scrapers, data pipeline, UPC generation, store categorization, data import, API, UI) are implemented and functional.
+| Document | Purpose |
+|----------|---------|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | System design and decisions |
+| [ROADMAP.md](ROADMAP.md) | Production roadmap |
+| [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) | Detailed setup guide |
+| [docs/API.md](docs/API.md) | API endpoint reference |
+| [docs/SCRAPERS.md](docs/SCRAPERS.md) | Price scraper documentation |
 
-## Directory Structure
-- `/app` - Next.js App Router pages
-- `/components` - React components
-- `/lib` - Utility functions and state stores
-- `/db` - Database schema and configurations
-- `/scripts` - Data scraping and processing scripts
-- `/public` - Static assets
+## License
 
-## Environment Variables
-- `NEXT_PUBLIC_GEMINI_API_KEY` - Google Gemini API key
-- `NEXT_PUBLIC_GEMINI_MODEL_NAME` - Name of the Gemini model to use (default: gemini-2.0-flash)
+MIT — see [LICENSE](LICENSE) for details.

@@ -1,5 +1,5 @@
 # Unit Test: Vision Recognition Verification
-[[ROADMAP]] | [[TESTING]]
+[[ROADMAP]]
 
 ## 1. Overview
 This test case verifies the end-to-end vision recognition pipeline for the Cartly application. It ensures that the image processing logic correctly handles grocery cart photos and returns accurate item labels as defined by our production model.
@@ -34,7 +34,7 @@ The following items must be identified in the response JSON array:
 ```
 
 ## 6. Visual Reference
-![Grocery Cart Test Photo](./test%20photo%20of%20grocery%20cart.png)
+![Grocery Cart Test Photo](./test-cart-image.png)
 
 ---
 *Note: This file serves as the ground truth for automated testing and manual verification of the product matching service.*

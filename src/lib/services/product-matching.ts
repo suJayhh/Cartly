@@ -107,7 +107,7 @@ interface GeminiMatchResponse {
   reason: string;           // brief explanation
 }
 
-function parseGeminiResponse(text: string, maxIndex: number): GeminiMatchResponse | null {
+export function parseGeminiResponse(text: string, maxIndex: number): GeminiMatchResponse | null {
   // Try JSON parsing first
   try {
     const jsonMatch = text.match(/\{[\s\S]*\}/);
@@ -144,7 +144,7 @@ function parseGeminiResponse(text: string, maxIndex: number): GeminiMatchRespons
 }
 
 /** Build the Gemini matching prompt with strict criteria */
-function buildGeminiMatchingPrompt(rawText: string, candidates: Array<{id: string; name: string; brand: string; genericName?: string; score: number}>): string {
+export function buildGeminiMatchingPrompt(rawText: string, candidates: Array<{id: string; name: string; brand: string; genericName?: string; score: number}>): string {
   const candidateList = candidates
     .map((c, i) => `${i + 1}. [${c.brand}] ${c.name}${c.genericName ? ` | generic: "${c.genericName}"` : ''} | ID: ${c.id} | base score: ${Math.round(c.score)}`)
     .join('\n');

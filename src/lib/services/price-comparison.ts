@@ -305,7 +305,7 @@ export function normalizeUnitPrice(params: {
   return null;
 }
 
-function parseUnitSize(unitSize: string): { quantity: number; unit: string } | null {
+export function parseUnitSize(unitSize: string): { quantity: number; unit: string } | null {
   const normalized = unitSize.toLowerCase().trim();
   const multiPackMatch = normalized.match(/^(\d+)\s*x\s*(\d+\.?\d*)\s*(g|kg|ml|l)$/);
   if (multiPackMatch) {

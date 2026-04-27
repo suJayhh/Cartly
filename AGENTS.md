@@ -29,3 +29,7 @@ For the full project guide, see [CLAUDE.md](CLAUDE.md).
 - **Add an API route:** `src/app/api/{route}/route.ts`
 - **Run tests:** `npm run test`
 - **Start dev:** `npm run dev`
+
+## Debugging with Tests
+
+When investigating bugs, **always run the test suite first** (`npm run test`). Tests are organized by user-flow step so a failing file tells you exactly which layer is broken. See `tests/README.md` § "AI CLI Debugging Guide" for the full failure-to-bug mapping.

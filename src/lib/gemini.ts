@@ -28,7 +28,7 @@ export interface CartAnalysisResult {
 }
 
 /** Validate and normalize Gemini's extraction response */
-function validateExtractionResponse(data: unknown): ExtractedItem[] {
+export function validateExtractionResponse(data: unknown): ExtractedItem[] {
   if (!data || typeof data !== 'object') {
     return [];
   }
@@ -51,7 +51,7 @@ function validateExtractionResponse(data: unknown): ExtractedItem[] {
 }
 
 /** Helper to convert raw objects to ExtractedItem array */
-function extractItems(raw: Record<string, unknown>[]): ExtractedItem[] {
+export function extractItems(raw: Record<string, unknown>[]): ExtractedItem[] {
   const results: ExtractedItem[] = [];
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
@@ -74,7 +74,7 @@ function extractItems(raw: Record<string, unknown>[]): ExtractedItem[] {
 }
 
 /** Build the structured prompt for cart image analysis */
-function buildCartAnalysisPrompt(): string {
+export function buildCartAnalysisPrompt(): string {
   return `You are a grocery receipt scanning assistant. Analyze this image and extract all visible grocery items.
 
 **Extraction Guidelines:**
